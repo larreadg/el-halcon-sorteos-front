@@ -1,0 +1,105 @@
+<p-toast position="top-center" />
+
+<div class="terminal">
+
+  <header class="flex align-items-center justify-content-center gap-3">
+    <img src="eh.png" alt="El Halcon Ferretería" class="brand-logo" />
+    <div class="brand-text">
+      <div class="brand-name">Ferretería El Halcon</div>
+      <div class="brand-sub">Sorteos</div>
+    </div>
+  </header>
+
+  <main class="kiosk-card">
+
+    <div class="flex align-items-center gap-3 step-header">
+      <div class="step-icon"><i class="pi pi-user"></i></div>
+      <div>
+        <div class="step-title">¿Cual es tu nombre?</div>
+        <div class="step-desc">Toca cada campo para editarlo</div>
+      </div>
+    </div>
+
+    <div class="card-divider"></div>
+
+    <div class="grid res-grid">
+
+      <div class="col-6 res-field res-field--tap" (click)="setActiveField('nombres')">
+        <span class="res-label">
+          Nombres<span class="res-required">*</span>
+        </span>
+        <div class="res-input res-input--editable res-input--fake"
+          [class.res-input--active]="activeField() === 'nombres'">
+          @if (nombres()) {
+            <span>{{ nombres() }}</span>
+          } @else {
+            <span class="res-input-placeholder">Escribi tus nombres</span>
+          }
+          @if (activeField() === 'nombres') {
+            <span class="res-cursor">|</span>
+          }
+        </div>
+      </div>
+
+      <div class="col-6 res-field res-field--tap" (click)="setActiveField('apellidos')">
+        <span class="res-label">
+          Apellidos<span class="res-required">*</span>
+        </span>
+        <div class="res-input res-input--editable res-input--fake"
+          [class.res-input--active]="activeField() === 'apellidos'">
+          @if (apellidos()) {
+            <span>{{ apellidos() }}</span>
+          } @else {
+            <span class="res-input-placeholder">Escribi tus apellidos</span>
+          }
+          @if (activeField() === 'apellidos') {
+            <span class="res-cursor">|</span>
+          }
+        </div>
+      </div>
+
+    </div>
+
+    <div class="card-divider"></div>
+
+    <div class="kb-area">
+      @for (row of qwertyRows; track $index) {
+        <div class="kb-row">
+          @if ($index === 2) {
+            <button class="kb-key kb-key--shift" [class.kb-key--shift-on]="shiftOn()" (click)="toggleShift()">
+              <i class="pi pi-arrow-up"></i>
+            </button>
+          }
+          @for (key of row; track key) {
+            <button class="kb-key kb-key--alpha" (click)="pressKey(key)">
+              {{ shiftOn() ? key.toUpperCase() : key.toLowerCase() }}
+            </button>
+          }
+          @if ($index === 2) {
+            <button class="kb-key kb-key--action" (click)="backspace()" [disabled]="activeValue().length === 0">
+              <i class="pi pi-delete-left"></i>
+            </button>
+          }
+        </div>
+      }
+      <div class="kb-row">
+        <button class="kb-key kb-key--space" (click)="pressSpace()">ESPACIO</button>
+      </div>
+    </div>
+
+    <div class="card-divider"></div>
+
+    <div class="step-actions">
+      <p-button label="Volver" icon="pi pi-arrow-left" styleClass="res-btn-volver step-action-btn"
+        [disabled]="loading()" (onClick)="volver()" />
+      <p-button label="Siguiente" icon="pi pi-arrow-right" iconPos="right"
+        styleClass="step-action-btn" [loading]="loading()" [disabled]="!canNext() || loading()" (onClick)="siguiente()" />
+    </div>
+
+  </main>
+
+  <footer class="kiosk-footer">
+    Toque la pantalla para comenzar &bull; Ferretería El Halcon &reg;
+  </footer>
+
+</div>

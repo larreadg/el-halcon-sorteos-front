@@ -1,0 +1,106 @@
+<p-toast position="top-center" />
+
+<!-- Modal confirmación de datos existentes -->
+<p-dialog
+  [visible]="showConfirm()"
+  [modal]="true"
+  [closable]="false"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="confirm-dialog"
+>
+  <ng-template pTemplate="header">
+    <div class="confirm-dialog-header">
+      <div class="confirm-dialog-icon"><i class="pi pi-user"></i></div>
+      <div>
+        <div class="confirm-dialog-title">¿Estos datos son correctos?</div>
+        <div class="confirm-dialog-sub">Encontramos un registro existente para este documento</div>
+      </div>
+    </div>
+  </ng-template>
+
+  <div class="confirm-dialog-body">
+    <div class="confirm-row">
+      <span class="confirm-label">Nombre</span>
+      <span class="confirm-value">{{ cliente()?.nombres }} {{ cliente()?.apellidos }}</span>
+    </div>
+    <div class="confirm-row">
+      <span class="confirm-label">Teléfono</span>
+      <span class="confirm-value">{{ cliente()?.telefono }}</span>
+    </div>
+    <div class="confirm-row">
+      <span class="confirm-label">Ciudad</span>
+      <span class="confirm-value">{{ cliente()?.ciudad }}</span>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="confirm-dialog-actions">
+      <p-button label="Editar datos" icon="pi pi-pencil" [outlined]="true"
+        styleClass="confirm-btn-edit" (onClick)="editarDatos()" />
+      <p-button label="Sí, continuar" icon="pi pi-arrow-right" iconPos="right"
+        styleClass="confirm-btn-ok" (onClick)="continuar()" />
+    </div>
+  </ng-template>
+</p-dialog>
+
+<div class="terminal">
+
+  <header class="flex align-items-center justify-content-center gap-3">
+    <img src="eh.png" alt="El Halcon Ferretería" class="brand-logo" />
+    <div class="brand-text">
+      <div class="brand-name">Ferretería El Halcon</div>
+      <div class="brand-sub">Sorteos</div>
+    </div>
+  </header>
+
+  <main class="kiosk-card">
+
+    <div class="flex align-items-center gap-3 step-header">
+      <div class="step-icon"><i class="pi pi-id-card"></i></div>
+      <div>
+        <div class="step-title">Ingresá tu número de cédula de identidad</div>
+      </div>
+    </div>
+
+    <div class="card-divider"></div>
+
+    <div class="cedula-field">
+      <input pInputText class="cedula-input" [value]="documento()"
+        placeholder="Ej: 1234567" readonly />
+    </div>
+
+    <div class="display-hint text-center">
+      @if (documento().length === 0) {
+        <span class="hint-idle"><i class="pi pi-sort-down-fill mr-1"></i>Use el teclado para ingresar su cédula</span>
+      } @else if (canConfirm()) {
+        <span class="hint-ready"><i class="pi pi-check-circle mr-1"></i>Presione <strong>OK</strong> para continuar</span>
+      }
+    </div>
+
+    <div class="grid keypad">
+      @for (key of numKeys; track key) {
+        <div class="col-4 keypad-cell">
+          <p-button [label]="key" styleClass="keypad-btn keypad-btn--num" (onClick)="pressKey(key)" />
+        </div>
+      }
+      <div class="col-4 keypad-cell">
+        <p-button icon="pi pi-delete-left" styleClass="keypad-btn keypad-btn--delete"
+          [disabled]="documento().length === 0" (onClick)="backspace()" />
+      </div>
+      <div class="col-4 keypad-cell">
+        <p-button label="0" styleClass="keypad-btn keypad-btn--num" (onClick)="pressKey('0')" />
+      </div>
+      <div class="col-4 keypad-cell">
+        <p-button label="OK" styleClass="keypad-btn keypad-btn--confirm"
+          [disabled]="!canConfirm() || loading()" [loading]="loading()" (onClick)="confirmar()" />
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="kiosk-footer">
+    Toque la pantalla para comenzar &bull; Ferretería El Halcon &reg;
+  </footer>
+
+</div>

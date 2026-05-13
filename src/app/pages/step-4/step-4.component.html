@@ -1,0 +1,72 @@
+<p-toast position="top-center" />
+
+<div class="terminal">
+
+  <header class="flex align-items-center justify-content-center gap-3">
+    <img src="eh.png" alt="El Halcon Ferretería" class="brand-logo" />
+    <div class="brand-text">
+      <div class="brand-name">Ferretería El Halcon</div>
+      <div class="brand-sub">Sorteos</div>
+    </div>
+  </header>
+
+  <main class="kiosk-card">
+
+    <div class="flex align-items-center gap-3 step-header">
+      <div class="step-icon"><i class="pi pi-money-bill"></i></div>
+      <div>
+        <div class="step-title">¿Cuál fue el monto de tu compra?</div>
+      </div>
+    </div>
+
+    <div class="card-divider"></div>
+
+    <div class="res-field">
+      <span class="res-label">
+        Monto de compra<span class="res-required">*</span>
+      </span>
+      <div class="res-input res-input--editable res-input--active res-input--fake">
+        @if (montoFormateado()) {
+          <span>Gs. {{ montoFormateado() }}</span>
+        } @else {
+          <span class="res-input-placeholder">Gs. 0</span>
+        }
+        <span class="res-cursor">|</span>
+      </div>
+    </div>
+
+    <div class="card-divider"></div>
+
+    <div class="kb-area">
+      <div class="kb-numpad">
+        @for (row of numRows; track $index) {
+          <div class="kb-row">
+            @for (key of row; track key) {
+              <button class="kb-key kb-key--num" (click)="pressKey(key)">{{ key }}</button>
+            }
+          </div>
+        }
+        <div class="kb-row">
+          <button class="kb-key kb-key--action" (click)="backspace()" [disabled]="monto().length === 0">
+            <i class="pi pi-delete-left"></i>
+          </button>
+          <button class="kb-key kb-key--num" (click)="pressKey('0')">0</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-divider"></div>
+
+    <div class="step-actions">
+      <p-button label="Volver" icon="pi pi-arrow-left" styleClass="res-btn-volver step-action-btn" (onClick)="volver()" />
+      <p-button label="Generar cupones" icon="pi pi-ticket" severity="success"
+        styleClass="step-action-btn" [disabled]="!canGenerate()" (onClick)="generarCupones()" />
+    </div>
+
+  </main>
+
+  <footer class="kiosk-footer">
+    Toque la pantalla para comenzar &bull; Ferretería El Halcon &reg;
+  </footer>
+
+</div>

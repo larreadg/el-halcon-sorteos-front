@@ -1,0 +1,100 @@
+@use 'sass:color';
+
+$brand:         #f59e0b;
+$brand-dark:    #d97706;
+$brand-light:   #fef3c7;
+$brand-lighter: #fffbeb;
+$text:          #111827;
+$text-secondary:#4b5563;
+$text-muted:    #9ca3af;
+$surface:       #f9fafb;
+$border:        #e5e7eb;
+$white:         #ffffff;
+$danger:        #ef4444;
+$danger-border: #fecaca;
+$danger-bg:     #fef2f2;
+$danger-hover:  #fee2e2;
+$success:       #059669;
+
+.cedula-field { margin-bottom: 0.5rem; }
+
+.cedula-input {
+  width: 100% !important;
+  height: 66px !important;
+  font-size: 2rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  text-align: center !important;
+  color: $text !important;
+  background: $surface !important;
+  border: 2px solid $border !important;
+  border-radius: 0.6rem !important;
+  box-sizing: border-box !important;
+  transition: border-color 0.15s, box-shadow 0.15s !important;
+  &::placeholder { color: $text-muted; font-weight: 400; letter-spacing: 0.02em; font-size: 1.4rem; }
+}
+
+.display-hint {
+  font-size: 0.82rem;
+  min-height: 1.5em;
+  margin-bottom: 0.6rem;
+  .hint-idle  { color: $text-muted; }
+  .hint-wait  { color: $text-secondary; }
+  .hint-ready { color: $success; font-weight: 600; }
+}
+
+.keypad { margin: 0 -0.3rem; }
+.keypad-cell { padding: 0.3rem; }
+
+.keypad-btn {
+  width: 100% !important;
+  height: 76px !important;
+  border-radius: 0.85rem !important;
+  transition: background 0.1s, border-color 0.1s, box-shadow 0.1s, transform 0.08s !important;
+  cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent;
+  .p-button-label { font-size: 1.8rem !important; font-weight: 700 !important; line-height: 1 !important; }
+  .p-button-icon  { font-size: 1.55rem !important; }
+  &:active:not(:disabled) { transform: scale(0.94) !important; }
+}
+
+.keypad-btn--num {
+  background: $white !important;
+  border: 1.5px solid $border !important;
+  color: $text !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.07), 0 1px 0 rgba(0,0,0,0.04) !important;
+  &:hover:not(:disabled)  { background: $brand-lighter !important; border-color: $brand !important; }
+  &:active:not(:disabled) { background: $brand-light !important; }
+}
+
+.keypad-btn--delete {
+  background: $danger-bg !important;
+  border: 1.5px solid $danger-border !important;
+  color: $danger !important;
+  .p-button-icon { color: $danger !important; }
+  &:hover:not(:disabled) { background: $danger-hover !important; border-color: $danger !important; }
+  &:disabled {
+    background: $surface !important;
+    border: 1.5px solid $border !important;
+    color: $text-muted !important;
+    opacity: 0.55 !important;
+    .p-button-icon { color: $text-muted !important; }
+  }
+}
+
+.keypad-btn--confirm {
+  background: $brand !important;
+  border: 1.5px solid $brand-dark !important;
+  color: $white !important;
+  box-shadow: 0 2px 10px rgba($brand, 0.4) !important;
+  .p-button-label { font-size: 1.5rem !important; font-weight: 800 !important; letter-spacing: 0.08em !important; }
+  &:hover:not(:disabled) { background: $brand-dark !important; }
+  &:disabled {
+    background: $surface !important;
+    border: 1.5px solid $border !important;
+    color: $text-muted !important;
+    box-shadow: none !important;
+    opacity: 1 !important;
+    .p-button-label { color: $text-muted !important; }
+  }
+}

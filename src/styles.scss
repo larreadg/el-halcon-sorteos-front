@@ -1,0 +1,565 @@
+@use 'sass:color';
+
+// ─── Fuentes ──────────────────────────────────────────────────────────────────
+@font-face {
+  font-family: 'Google Sans';
+  src: url('/GoogleSans-VariableFont_GRAD,opsz,wght.ttf') format('truetype');
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Google Sans';
+  src: url('/GoogleSans-Italic-VariableFont_GRAD,opsz,wght.ttf') format('truetype');
+  font-style: italic;
+  font-display: swap;
+}
+
+// ─── Reset kiosk ──────────────────────────────────────────────────────────────
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  font-family: 'Google Sans', system-ui, sans-serif;
+}
+
+.p-component {
+  font-family: 'Google Sans', system-ui, sans-serif;
+}
+
+* {
+  font-family: inherit;
+}
+
+// ─── Paleta compartida ────────────────────────────────────────────────────────
+$brand:          #f59e0b;
+$brand-dark:     #d97706;
+$brand-light:    #fef3c7;
+$brand-lighter:  #fffbeb;
+$navy:           #1e3a5f;
+$text:           #111827;
+$text-secondary: #4b5563;
+$text-muted:     #9ca3af;
+$surface:        #f9fafb;
+$border:         #e5e7eb;
+$white:          #ffffff;
+
+// ─── Layout kiosk compartido ──────────────────────────────────────────────────
+.terminal {
+  width: 100vw;
+  min-height: 100vh;
+  background: linear-gradient(155deg, #f0f6ff 0%, #fffdf5 55%, #fff8e1 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 1.25rem 1rem;
+  box-sizing: border-box;
+  user-select: none;
+}
+
+.brand-logo {
+  height: 76px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.12));
+}
+
+.brand-text {
+  .brand-name {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: $navy;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .brand-sub {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: $brand-dark;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-top: 2px;
+  }
+}
+
+.kiosk-card {
+  background: $white;
+  border-radius: 1.25rem;
+  width: 100%;
+  max-width: 580px;
+  padding: 1.5rem 1.75rem 1.75rem;
+  box-sizing: border-box;
+  border-top: 4px solid $brand;
+  box-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.04),
+    0 8px 28px rgba(0, 0, 0, 0.09),
+    0 20px 60px rgba(0, 0, 0, 0.05);
+}
+
+.step-icon {
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  background: $brand-light;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  i {
+    font-size: 1.35rem;
+    color: $brand-dark;
+  }
+}
+
+.step-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: $text;
+  line-height: 1.3;
+}
+
+.step-desc {
+  font-size: 0.82rem;
+  color: $text-secondary;
+  margin-top: 2px;
+}
+
+.card-divider {
+  height: 1px;
+  background: $border;
+  margin: 1rem 0;
+}
+
+.kiosk-footer {
+  font-size: 0.72rem;
+  color: $text-muted;
+  letter-spacing: 0.04em;
+}
+
+// ─── Paleta extendida (usada por steps) ───────────────────────────────────────
+$danger:        #ef4444;
+$danger-border: #fecaca;
+$danger-bg:     #fef2f2;
+$danger-hover:  #fee2e2;
+$success:       #059669;
+
+// ─── Campos compartidos (step-1 / step-2 / step-3) ───────────────────────────
+.res-grid { margin: 0 -0.3rem; }
+
+.res-field {
+  padding: 0 0.3rem;
+  margin-bottom: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.res-field--tap {
+  cursor: pointer;
+  border-radius: 0.5rem;
+  padding-top: 0.15rem;
+  padding-bottom: 0.15rem;
+  transition: background 0.1s;
+  &:hover { background: $brand-lighter; }
+}
+
+.res-label {
+  font-size: 1rem;
+  font-weight: 700;
+  color: $text-secondary;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.res-label-icon    { font-size: 0.6rem; color: $text-muted; }
+.res-label-icon--edit { color: $brand-dark; }
+.res-required      { color: $danger; margin-left: 1px; }
+
+.res-input {
+  width: 100% !important;
+  height: 46px !important;
+  font-size: 1.05rem !important;
+  font-weight: 600 !important;
+  color: $text !important;
+  border-color: $border !important;
+  cursor: default !important;
+  transition: border-color 0.15s, box-shadow 0.15s !important;
+  pointer-events: none;
+
+  &.res-input--readonly {
+    background: $surface !important;
+    color: $text-muted !important;
+    font-weight: 500 !important;
+  }
+  &.res-input--editable {
+    background: $white !important;
+    border-color: color.adjust($border, $lightness: -6%) !important;
+  }
+  &.res-input--active {
+    border-color: $brand !important;
+    box-shadow: 0 0 0 3px rgba($brand, 0.18) !important;
+  }
+}
+
+.res-input--fake {
+  display: flex !important;
+  align-items: center;
+  padding: 0 0.8rem !important;
+  border-style: solid;
+  border-width: 1.5px;
+  border-radius: 6px;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.res-input-placeholder {
+  color: #9ca3af;
+  font-weight: 400 !important;
+}
+
+.city-search-placeholder { color: $text-muted; }
+
+.res-cursor {
+  display: inline-block;
+  animation: blink-cursor 1s step-end infinite;
+  font-weight: 300;
+  color: $brand;
+  margin-left: 1px;
+}
+
+@keyframes blink-cursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.res-hint {
+  font-size: 0.75rem;
+  color: $text-muted;
+  margin-top: 0.25rem;
+}
+
+.res-btn-volver {
+  background: $white !important;
+  border: 1.5px solid $border !important;
+  color: $text-secondary !important;
+  &:hover:not(:disabled) {
+    background: $surface !important;
+    border-color: color.adjust($border, $lightness: -10%) !important;
+  }
+}
+
+.step-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.step-action-btn {
+  width: 180px;
+}
+
+// ─── Teclado compartido ───────────────────────────────────────────────────────
+.kb-area { min-height: 200px; }
+
+.kb-field-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: $brand-dark;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.5rem;
+  i { font-size: 0.68rem; }
+}
+
+.kb-row {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+  justify-content: center;
+}
+
+.kb-key {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: 1.5px solid $border;
+  border-radius: 0.55rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.08s, border-color 0.08s, transform 0.06s;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  &:active:not(:disabled) { transform: scale(0.92); }
+  &:disabled { opacity: 0.38; cursor: default; }
+}
+
+.kb-key--alpha {
+  background: $white;
+  color: $text;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+  &:hover:not(:disabled)  { background: $brand-lighter; border-color: $brand; }
+  &:active:not(:disabled) { background: $brand-light; }
+}
+
+.kb-key--num-sm {
+  height: 34px;
+  font-size: 0.82rem;
+}
+
+.kb-key--num {
+  background: $white;
+  color: $text;
+  font-size: 1.45rem;
+  height: 60px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  &:hover:not(:disabled)  { background: $brand-lighter; border-color: $brand; }
+  &:active:not(:disabled) { background: $brand-light; }
+}
+
+.kb-key--action {
+  flex: 1.35;
+  background: $danger-bg;
+  border-color: $danger-border;
+  color: $danger;
+  font-size: 1.1rem;
+  &:hover:not(:disabled) { background: $danger-hover; border-color: $danger; }
+}
+
+.kb-key--shift {
+  flex: 1.35;
+  background: $surface;
+  border-color: $border;
+  color: $text-secondary;
+}
+
+.kb-key--shift-on {
+  background: $brand-light !important;
+  border-color: $brand !important;
+  color: $brand-dark !important;
+}
+
+.kb-key--done {
+  flex: 1.35;
+  background: $brand;
+  border-color: $brand-dark;
+  color: $white;
+  font-size: 1.1rem;
+  &:hover:not(:disabled) { background: $brand-dark; }
+}
+
+.kb-key--space {
+  flex: 5;
+  background: $white;
+  color: $text-secondary;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  &:hover:not(:disabled) { background: $brand-lighter; border-color: $brand; }
+}
+
+.kb-numpad {
+  max-width: 320px;
+  margin: 0 auto;
+  .kb-key { height: 60px; }
+}
+
+.kb-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  height: 200px;
+  color: $text-muted;
+  font-size: 0.9rem;
+}
+
+// ─── Ciudad ───────────────────────────────────────────────────────────────────
+.city-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  background: $surface;
+  border: 1.5px solid $brand;
+  border-radius: 0.5rem;
+  box-shadow: 0 0 0 3px rgba($brand, 0.15);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: $text;
+  min-height: 34px;
+  margin-bottom: 0.4rem;
+  .pi { color: $brand-dark; }
+}
+
+.city-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 5px;
+  height: 36px;
+  align-items: center;
+  margin-bottom: 0.4rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+.city-chip {
+  padding: 0.28rem 0.7rem;
+  background: $white;
+  border: 1.5px solid $border;
+  border-radius: 2rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: $text;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.08s, border-color 0.08s;
+  -webkit-tap-highlight-color: transparent;
+  &:hover  { background: $brand-lighter; border-color: $brand; }
+  &:active { background: $brand-light; }
+}
+
+.city-empty {
+  color: $text-muted;
+  font-size: 0.85rem;
+  align-self: center;
+}
+
+.city-select-list {
+  width: 100%;
+  min-height: 260px;
+  max-height: 260px;
+  padding: 0.6rem 0;
+  border: 1.5px solid color.adjust($border, $lightness: -6%);
+  border-radius: 6px;
+  background: $white;
+  box-sizing: border-box;
+  font-size: 1.05rem;
+  color: $text;
+  outline: none;
+
+  &:focus {
+    border-color: $brand;
+    box-shadow: 0 0 0 3px rgba($brand, 0.18);
+  }
+
+  &:disabled {
+    background: $surface;
+    color: $text-muted;
+  }
+
+  optgroup {
+    font-size: 0.7rem;
+    font-style: normal;
+    font-weight: 800;
+    color: $brand-dark;
+    text-transform: uppercase;
+  }
+
+  option {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: $text;
+    padding: 0.5rem 0.85rem;
+  }
+}
+
+// ─── Modal confirmación ───────────────────────────────────────────────────────
+.confirm-dialog {
+  width: 94vw;
+  max-width: 560px;
+  border-radius: 1.25rem !important;
+  overflow: hidden;
+  .p-dialog-header { padding: 1.75rem 2rem 1rem; border-bottom: none; }
+  .p-dialog-content { padding: 0 2rem 0.75rem; }
+  .p-dialog-footer  { padding: 1rem 2rem 1.75rem; border-top: none; }
+}
+
+.confirm-dialog-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.confirm-dialog-icon {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  background: $brand-light;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  i { font-size: 1.5rem; color: $brand-dark; }
+}
+
+.confirm-dialog-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: $text;
+  line-height: 1.3;
+}
+
+.confirm-dialog-sub {
+  font-size: 0.88rem;
+  color: $text-muted;
+  margin-top: 0.2rem;
+}
+
+.confirm-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.1rem 0;
+  border-top: 1px solid $border;
+  border-bottom: 1px solid $border;
+}
+
+.confirm-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.confirm-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: $text-muted;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  min-width: 92px;
+}
+
+.confirm-value {
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: $text;
+}
+
+.confirm-dialog-actions {
+  display: flex;
+  gap: 0.8rem;
+  .confirm-btn-edit { flex: 1; }
+  .confirm-btn-ok   { flex: 1.4; }
+}
