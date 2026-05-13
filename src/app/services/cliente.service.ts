@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
-import { ApiEnvelope, Ciudad, Cliente } from './models';
+import { ApiEnvelope, Ciudad, Cliente, CuponGenerado, ImpresionResultado } from './models';
 
 const BASE = 'http://localhost:8080';
 
@@ -24,6 +24,20 @@ export class ClienteService {
   updateCliente(id: number, data: Pick<Cliente, 'nombres' | 'apellidos' | 'telefono' | 'ciudad'>): Observable<Cliente> {
     return this.http
       .put<ApiEnvelope<Cliente>>(`${BASE}/clientes/${id}`, data)
+      .pipe(map(r => r.data));
+  }
+
+  generarCupones(id: number, montoCompra: number): Observable<CuponGenerado> {
+    return this.http
+      .post<ApiEnvelope<CuponGenerado>>(`${BASE}/clientes/${id}/cupones`, {
+        monto_compra: montoCompra,
+      })
+      .pipe(map(r => r.data));
+  }
+
+  imprimirCupones(cuponId: number): Observable<ImpresionResultado> {
+    return this.http
+      .post<ApiEnvelope<ImpresionResultado>>(`${BASE}/cupones/${cuponId}/imprimir`, {})
       .pipe(map(r => r.data));
   }
 }

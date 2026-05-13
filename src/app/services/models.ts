@@ -21,3 +21,16 @@ export interface Ciudad {
   ciudad: string;
   departamento: string;
 }
+
+export interface CuponGenerado {
+  id: number;
+  cliente_id: number;
+  monto_compra: number;
+  cantidad_cupon: number;
+  fecha_creacion: string;
+}
+
+export interface ImpresionResultado {
+  cupon_id: number;
+  cantidad_cupon: number;
+}

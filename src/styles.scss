@@ -34,8 +34,12 @@ body {
 }
 
 // ─── Paleta compartida ────────────────────────────────────────────────────────
-$brand:          #f59e0b;
-$brand-dark:     #d97706;
+$primary:        #d8572a;
+$primary-dark:   #d8572a;
+$secondary:      #072ac8;
+$secondary-dark: #072ac8;
+$brand:          $primary;
+$brand-dark:     $primary-dark;
 $brand-light:    #fef3c7;
 $brand-lighter:  #fffbeb;
 $navy:           #1e3a5f;
@@ -146,7 +150,7 @@ $danger:        #ef4444;
 $danger-border: #fecaca;
 $danger-bg:     #fef2f2;
 $danger-hover:  #fee2e2;
-$success:       #059669;
+$success:       $secondary;
 
 // ─── Campos compartidos (step-1 / step-2 / step-3) ───────────────────────────
 .res-grid { margin: 0 -0.3rem; }
@@ -260,11 +264,69 @@ $success:       #059669;
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 0.8rem;
+  flex-wrap: wrap;
+  gap: 1rem;
 }
 
 .step-action-btn {
-  width: 180px;
+  width: clamp(200px, 42vw, 240px) !important;
+  min-height: 62px !important;
+  padding: 0.95rem 1.4rem !important;
+  font-size: 1.12rem !important;
+  font-weight: 700 !important;
+
+  .p-button-label {
+    font-size: 1.12rem !important;
+    font-weight: 700 !important;
+  }
+
+  .p-button-icon {
+    font-size: 1.15rem !important;
+  }
+}
+
+.p-button.p-button-success,
+.p-button.confirm-btn-ok {
+  background: $success !important;
+  border: 1.5px solid $success !important;
+  color: $white !important;
+  box-shadow: 0 10px 22px rgba($success, 0.22) !important;
+
+  &:hover:not(:disabled) {
+    background: color.adjust($success, $lightness: -8%) !important;
+    border-color: color.adjust($success, $lightness: -8%) !important;
+  }
+
+  &:focus-visible {
+    box-shadow:
+      0 0 0 3px rgba($success, 0.18),
+      0 10px 22px rgba($success, 0.22) !important;
+  }
+
+  &:disabled {
+    box-shadow: none !important;
+  }
+}
+
+.p-button.confirm-btn-edit {
+  background: $white !important;
+  border: 1.5px solid $brand !important;
+  color: $brand !important;
+  box-shadow: none !important;
+
+  .p-button-icon,
+  .p-button-label {
+    color: $brand !important;
+  }
+
+  &:hover:not(:disabled) {
+    background: $brand-lighter !important;
+    border-color: $brand-dark !important;
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 3px rgba($brand, 0.16) !important;
+  }
 }
 
 // ─── Teclado compartido ───────────────────────────────────────────────────────
@@ -562,4 +624,25 @@ $success:       #059669;
   gap: 0.8rem;
   .confirm-btn-edit { flex: 1; }
   .confirm-btn-ok   { flex: 1.4; }
+}
+
+// Modal monto mínimo
+.monto-min-message {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #111827;
+  text-align: center;
+  line-height: 1.35;
+
+  strong {
+    color: #c0392b;
+    font-size: 1.4rem;
+  }
+}
+
+.monto-min-hint {
+  font-size: 0.96rem;
+  color: #4b5563;
+  text-align: center;
+  line-height: 1.45;
 }

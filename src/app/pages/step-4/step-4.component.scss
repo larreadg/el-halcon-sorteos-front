@@ -1,1 +1,77 @@
 // Estilos especificos de step-4 - los estilos compartidos (kb-*, res-*) estan en styles.scss
+
+.coupon-confirm-dialog,
+.coupon-result-dialog,
+.monto-min-dialog {
+  .confirm-dialog-actions {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .confirm-btn-ok {
+    flex: 0 0 auto;
+    margin: 0 auto;
+  }
+}
+
+.coupon-confirm-message {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #111827;
+  text-align: center;
+  line-height: 1.45;
+}
+
+.coupon-result-amount-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 1rem 1.2rem;
+  border-radius: 1rem;
+  background: linear-gradient(180deg, #fff7db 0%, #ffefb0 100%);
+  border: 1px solid #f6d566;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.coupon-result-amount-label {
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9a3412;
+}
+
+.coupon-result-amount-value {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #111827;
+}
+
+.coupon-result-message {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #111827;
+  text-align: center;
+  line-height: 1.35;
+}
+
+.coupon-result-highlight {
+  padding: 0.9rem 1rem;
+  border-radius: 0.9rem;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #065f46;
+  text-align: center;
+  line-height: 1.45;
+}
+
+.coupon-result-support {
+  font-size: 0.96rem;
+  color: #4b5563;
+  text-align: center;
+  line-height: 1.45;
+}

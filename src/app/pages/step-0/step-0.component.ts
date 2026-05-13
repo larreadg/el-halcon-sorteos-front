@@ -1,5 +1,6 @@
-import { Component, ViewEncapsulation, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewEncapsulation, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { Subscription, fromEvent, merge } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { ToastModule } from 'primeng/toast';
@@ -17,14 +18,16 @@ import { ClienteStateService } from '../../services/cliente-state.service';
   styleUrl: './step-0.component.scss',
   encapsulation: ViewEncapsulation.None,
 })
-export class Step0Component {
+export class Step0Component implements OnInit, OnDestroy {
   documento = signal('');
   loading = signal(false);
   showConfirm = signal(false);
+  showLockScreen = signal(false);
 
   readonly MAX_LENGTH = 12;
   readonly MIN_LENGTH = 6;
   readonly numKeys = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+  private readonly INACTIVITY_MS = 1 * 60 * 1000;
 
   canConfirm = computed(() => this.documento().length >= this.MIN_LENGTH);
 
@@ -33,7 +36,27 @@ export class Step0Component {
   private stateService = inject(ClienteStateService);
   private messageService = inject(MessageService);
 
+  private inactivityTimer: ReturnType<typeof setTimeout> | null = null;
+  private activitySub?: Subscription;
+
   cliente = this.stateService.cliente;
+
+  ngOnInit(): void {
+    this.startInactivityTimer();
+    this.activitySub = merge(
+      fromEvent(document, 'click'),
+      fromEvent(document, 'touchstart'),
+    ).subscribe(() => {
+      if (!this.showLockScreen()) {
+        this.startInactivityTimer();
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.clearInactivityTimer();
+    this.activitySub?.unsubscribe();
+  }
 
   pressKey(key: string): void {
     if (this.documento().length < this.MAX_LENGTH) {
@@ -87,5 +110,27 @@ export class Step0Component {
 
   continuar(): void {
     this.router.navigate(['/step-4']);
+  }
+
+  desbloquear(): void {
+    this.showLockScreen.set(false);
+    this.documento.set('');
+    this.showConfirm.set(false);
+    this.stateService.cliente.set(null);
+    this.startInactivityTimer();
+  }
+
+  private startInactivityTimer(): void {
+    this.clearInactivityTimer();
+    this.inactivityTimer = setTimeout(() => {
+      this.showLockScreen.set(true);
+    }, this.INACTIVITY_MS);
+  }
+
+  private clearInactivityTimer(): void {
+    if (this.inactivityTimer !== null) {
+      clearTimeout(this.inactivityTimer);
+      this.inactivityTimer = null;
+    }
   }
 }

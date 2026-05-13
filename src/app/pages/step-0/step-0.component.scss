@@ -1,7 +1,10 @@
 @use 'sass:color';
 
-$brand:         #f59e0b;
-$brand-dark:    #d97706;
+$primary:       #d8572a;
+$primary-dark:  #d8572a;
+$secondary:     #072ac8;
+$brand:         $primary;
+$brand-dark:    $primary-dark;
 $brand-light:   #fef3c7;
 $brand-lighter: #fffbeb;
 $text:          #111827;
@@ -14,8 +17,100 @@ $danger:        #ef4444;
 $danger-border: #fecaca;
 $danger-bg:     #fef2f2;
 $danger-hover:  #fee2e2;
-$success:       #059669;
+$success:       $secondary;
 
+// ─── Lock screen ──────────────────────────────────────────────────────────────
+.lock-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #072ac8 0%, #1e3a5f 60%, #0d1f40 100%);
+  cursor: pointer;
+  user-select: none;
+}
+
+.lock-screen-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  text-align: center;
+  padding: 2rem;
+}
+
+.lock-logo {
+  height: 110px;
+  filter: drop-shadow(0 4px 24px rgba(0, 0, 0, 0.45));
+  margin-bottom: 1.5rem;
+}
+
+.lock-brand-name {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+
+.lock-brand-sub {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: $primary;
+  background: rgba($primary, 0.15);
+  border: 1px solid rgba($primary, 0.4);
+  border-radius: 2rem;
+  padding: 0.2rem 1rem;
+  display: inline-block;
+}
+
+.lock-divider {
+  width: 56px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+  margin: 1.75rem 0;
+}
+
+.lock-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 1rem 2.5rem;
+  background: $primary;
+  color: #ffffff;
+  border: none;
+  border-radius: 1rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 4px 32px rgba($primary, 0.55);
+  animation: lock-pulse 2.4s ease-in-out infinite;
+  -webkit-tap-highlight-color: transparent;
+
+  i { font-size: 1.4rem; }
+
+  &:active { transform: scale(0.96); }
+}
+
+@keyframes lock-pulse {
+  0%, 100% { box-shadow: 0 4px 32px rgba($primary, 0.55); }
+  50%       { box-shadow: 0 4px 48px rgba($primary, 0.85), 0 0 0 10px rgba($primary, 0.12); }
+}
+
+.lock-hint {
+  margin-top: 1.5rem;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 0.04em;
+}
+
+// ─── Formulario ───────────────────────────────────────────────────────────────
 .cedula-field { margin-bottom: 0.5rem; }
 
 .cedula-input {
@@ -41,6 +136,15 @@ $success:       #059669;
   .hint-idle  { color: $text-muted; }
   .hint-wait  { color: $text-secondary; }
   .hint-ready { color: $success; font-weight: 600; }
+}
+
+.confirm-dialog-actions {
+  justify-content: center;
+
+  .confirm-btn-edit,
+  .confirm-btn-ok {
+    flex: 0 0 auto;
+  }
 }
 
 .keypad { margin: 0 -0.3rem; }

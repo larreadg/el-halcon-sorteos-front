@@ -1,5 +1,122 @@
 <p-toast position="top-center" />
 
+<p-dialog
+  [visible]="showConfirmModal()"
+  [modal]="true"
+  [closable]="false"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="confirm-dialog coupon-confirm-dialog"
+>
+  <ng-template pTemplate="header">
+    <div class="confirm-dialog-header">
+      <div class="confirm-dialog-icon"><i class="pi pi-ticket"></i></div>
+      <div>
+        <div class="confirm-dialog-title">Confirmar generacion</div>
+        <div class="confirm-dialog-sub">Verifica el monto antes de registrar los cupones</div>
+      </div>
+    </div>
+  </ng-template>
+
+  <div class="confirm-dialog-body">
+    <div class="coupon-result-amount-card">
+      <span class="coupon-result-amount-label">Monto de compra</span>
+      <strong class="coupon-result-amount-value">Gs. {{ montoFormateado() }}</strong>
+    </div>
+
+    <div class="coupon-confirm-message">
+      Vamos a generar los cupones correspondientes a esta compra.
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="confirm-dialog-actions">
+      <p-button label="Editar monto" icon="pi pi-pencil" styleClass="confirm-btn-edit step-action-btn" [disabled]="loading()" (onClick)="cancelarConfirmacion()" />
+      <p-button label="Si, generar" icon="pi pi-check" iconPos="right"
+        styleClass="confirm-btn-ok step-action-btn" [loading]="loading()" [disabled]="loading()" (onClick)="confirmarGeneracion()" />
+    </div>
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  [visible]="showSuccessModal()"
+  [modal]="true"
+  [closable]="false"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="confirm-dialog coupon-result-dialog"
+>
+  <ng-template pTemplate="header">
+    <div class="confirm-dialog-header">
+      <div class="confirm-dialog-icon"><i class="pi pi-ticket"></i></div>
+      <div>
+        <div class="confirm-dialog-title">Felicitaciones</div>
+        <div class="confirm-dialog-sub">Tu compra ya esta participando en nuestros sorteos</div>
+      </div>
+    </div>
+  </ng-template>
+
+  <div class="confirm-dialog-body">
+    <div class="coupon-result-amount-card">
+      <span class="coupon-result-amount-label">Monto de compra registrado</span>
+      <strong class="coupon-result-amount-value">Gs. {{ montoFormateado() }}</strong>
+    </div>
+
+    <div class="coupon-result-message">
+      Tu compra generó <strong>{{ resumenCupones() }}</strong>.
+    </div>
+
+    <div class="coupon-result-highlight">
+      Cuantas más compras hagas, más cupones generas y más chances tenes de ganar.
+    </div>
+
+    <div class="coupon-result-support">
+      Seguí participando en cada compra y suma nuevas oportunidades para el proximo sorteo.
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="confirm-dialog-actions">
+      <p-button label="Aceptar" icon="pi pi-check" styleClass="confirm-btn-ok step-action-btn" (onClick)="cerrarModalResultado()" />
+    </div>
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  [visible]="showMontoMinModal()"
+  [modal]="true"
+  [closable]="false"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="confirm-dialog monto-min-dialog"
+>
+  <ng-template pTemplate="header">
+    <div class="confirm-dialog-header">
+      <div class="confirm-dialog-icon"><i class="pi pi-exclamation-triangle"></i></div>
+      <div>
+        <div class="confirm-dialog-title">Monto insuficiente</div>
+        <div class="confirm-dialog-sub">No se pudieron generar cupones</div>
+      </div>
+    </div>
+  </ng-template>
+
+  <div class="confirm-dialog-body">
+    <div class="monto-min-message">
+      El monto mínimo de compra para generar cupones es de
+      <strong>Gs. 25.000</strong>.
+    </div>
+    <div class="monto-min-hint">
+      Ingresa un monto igual o mayor para participar en el sorteo.
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="confirm-dialog-actions">
+      <p-button label="Entendido" icon="pi pi-check" styleClass="confirm-btn-ok step-action-btn" (onClick)="cerrarMontoMinModal()" />
+    </div>
+  </ng-template>
+</p-dialog>
+
 <div class="terminal">
 
   <header class="flex align-items-center justify-content-center gap-3">
@@ -60,13 +177,9 @@
     <div class="step-actions">
       <p-button label="Volver" icon="pi pi-arrow-left" styleClass="res-btn-volver step-action-btn" (onClick)="volver()" />
       <p-button label="Generar cupones" icon="pi pi-ticket" severity="success"
-        styleClass="step-action-btn" [disabled]="!canGenerate()" (onClick)="generarCupones()" />
+        styleClass="step-action-btn" [loading]="loading()" [disabled]="!canGenerate() || loading()" (onClick)="generarCupones()" />
     </div>
 
   </main>
-
-  <footer class="kiosk-footer">
-    Toque la pantalla para comenzar &bull; Ferretería El Halcon &reg;
-  </footer>
 
 </div>

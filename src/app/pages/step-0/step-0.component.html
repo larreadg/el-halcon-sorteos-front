@@ -1,5 +1,21 @@
 <p-toast position="top-center" />
 
+@if (showLockScreen()) {
+  <div class="lock-screen" (click)="desbloquear()">
+    <div class="lock-screen-content">
+      <img src="eh.png" alt="El Halcon Ferretería" class="lock-logo" />
+      <div class="lock-brand-name">Ferretería El Halcon</div>
+      <div class="lock-brand-sub">SORTEOS</div>
+      <div class="lock-divider"></div>
+      <button class="lock-btn" (click)="$event.stopPropagation(); desbloquear()">
+        <i class="pi pi-ticket"></i>
+        Generar cupones
+      </button>
+      <div class="lock-hint">Tocá en cualquier lugar para comenzar</div>
+    </div>
+  </div>
+}
+
 <!-- Modal confirmación de datos existentes -->
 <p-dialog
   [visible]="showConfirm()"
@@ -37,9 +53,9 @@
   <ng-template pTemplate="footer">
     <div class="confirm-dialog-actions">
       <p-button label="Editar datos" icon="pi pi-pencil" [outlined]="true"
-        styleClass="confirm-btn-edit" (onClick)="editarDatos()" />
+        styleClass="confirm-btn-edit step-action-btn" (onClick)="editarDatos()" />
       <p-button label="Sí, continuar" icon="pi pi-arrow-right" iconPos="right"
-        styleClass="confirm-btn-ok" (onClick)="continuar()" />
+        styleClass="confirm-btn-ok step-action-btn" (onClick)="continuar()" />
     </div>
   </ng-template>
 </p-dialog>
@@ -98,9 +114,4 @@
     </div>
 
   </main>
-
-  <footer class="kiosk-footer">
-    Toque la pantalla para comenzar &bull; Ferretería El Halcon &reg;
-  </footer>
-
 </div>
