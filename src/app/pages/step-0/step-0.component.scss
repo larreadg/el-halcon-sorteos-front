@@ -115,8 +115,8 @@ $success:       $secondary;
 
 .cedula-input {
   width: 100% !important;
-  height: 66px !important;
-  font-size: 2rem !important;
+  height: 56px !important;
+  font-size: 1.75rem !important;
   font-weight: 700 !important;
   letter-spacing: 0.12em !important;
   text-align: center !important;
@@ -152,13 +152,13 @@ $success:       $secondary;
 
 .keypad-btn {
   width: 100% !important;
-  height: 76px !important;
+  height: 62px !important;
   border-radius: 0.85rem !important;
   transition: background 0.1s, border-color 0.1s, box-shadow 0.1s, transform 0.08s !important;
   cursor: pointer !important;
   -webkit-tap-highlight-color: transparent;
-  .p-button-label { font-size: 1.8rem !important; font-weight: 700 !important; line-height: 1 !important; }
-  .p-button-icon  { font-size: 1.55rem !important; }
+  .p-button-label { font-size: 1.6rem !important; font-weight: 700 !important; line-height: 1 !important; }
+  .p-button-icon  { font-size: 1.4rem !important; }
   &:active:not(:disabled) { transform: scale(0.94) !important; }
 }
 
