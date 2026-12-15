@@ -1,0 +1,51 @@
+<div class="terminal">
+
+  <header class="home-header">
+    <img src="eh.png" alt="Ferretería El Halcon" class="home-logo" />
+  </header>
+
+  <nav class="home-opciones">
+    <button type="button" class="home-card" [class.home-card--cargando]="sacando()"
+      [disabled]="sacando()" (click)="sacarTurno()">
+      <span class="home-card-icon">
+        <i class="pi" [class.pi-clock]="!sacando()" [class.pi-spin]="sacando()" [class.pi-spinner]="sacando()"></i>
+      </span>
+      <span class="home-card-title">Sacar turno</span>
+      <span class="home-card-desc">{{ sacando() ? 'Imprimiendo tu turno...' : 'Pedí tu número para ser atendido' }}</span>
+    </button>
+
+    <a class="home-card home-card--sorteo" routerLink="/sorteos">
+      <span class="home-card-icon"><i class="pi pi-ticket"></i></span>
+      <span class="home-card-title">Sorteo</span>
+      <span class="home-card-desc">Cargá tu compra y generá tus cupones</span>
+    </a>
+  </nav>
+
+</div>
+
+@if (turno(); as t) {
+  <div class="turno-overlay" (click)="cerrar()">
+    <div class="turno-modal">
+      <div class="turno-label">Tu turno es</div>
+      <div class="turno-codigo">{{ t.codigo }}</div>
+      @if (t.impreso) {
+        <div class="turno-msg"><i class="pi pi-print"></i> Retirá tu ticket</div>
+      } @else {
+        <div class="turno-msg turno-msg--aviso">
+          <i class="pi pi-exclamation-triangle"></i> No pudimos imprimir el ticket. Recordá tu número.
+        </div>
+      }
+      <div class="turno-hint">Tocá para cerrar</div>
+    </div>
+  </div>
+}
+
+@if (error()) {
+  <div class="turno-overlay" (click)="cerrar()">
+    <div class="turno-modal">
+      <div class="turno-error-icon"><i class="pi pi-times-circle"></i></div>
+      <div class="turno-msg turno-msg--aviso">No se pudo generar el turno. Intentá nuevamente.</div>
+      <div class="turno-hint">Tocá para cerrar</div>
+    </div>
+  </div>
+}

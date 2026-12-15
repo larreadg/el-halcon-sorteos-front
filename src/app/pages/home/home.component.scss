@@ -1,0 +1,181 @@
+$primary:   #d8572a;
+$secondary: #072ac8;
+$text:      #111827;
+$text-secondary: #4b5563;
+$white:     #ffffff;
+
+.home-header {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: clamp(0.5rem, 2vh, 1.5rem);
+}
+
+.home-logo {
+  height: clamp(120px, 22vh, 220px);
+  max-width: 80vw;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.15));
+}
+
+// Dos tarjetas grandes para pantalla táctil: lado a lado si entra, una arriba de otra si no.
+.home-opciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(1rem, 3vw, 2rem);
+  width: 100%;
+  max-width: 1000px;
+}
+
+.home-card {
+  flex: 1 1 320px;
+  max-width: 460px;
+  min-height: clamp(220px, 38vh, 340px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  padding: 2rem 1.5rem;
+  box-sizing: border-box;
+  background: $white;
+  border-radius: 1.5rem;
+  border-top: 6px solid $secondary;
+  box-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.04),
+    0 8px 28px rgba(0, 0, 0, 0.09),
+    0 20px 60px rgba(0, 0, 0, 0.05);
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  font-family: inherit;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s, box-shadow 0.15s;
+
+  &:active {
+    transform: scale(0.97);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  }
+
+  &:disabled { cursor: default; }
+
+  --acento: #{$secondary};
+  --acento-suave: #{rgba($secondary, 0.1)};
+}
+
+.home-card--sorteo {
+  border-top-color: $primary;
+  --acento: #{$primary};
+  --acento-suave: #{rgba($primary, 0.12)};
+}
+
+.home-card-icon {
+  width: clamp(84px, 12vw, 116px);
+  height: clamp(84px, 12vw, 116px);
+  border-radius: 50%;
+  background: var(--acento-suave);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  i {
+    font-size: clamp(2.6rem, 5.5vw, 3.6rem);
+    color: var(--acento);
+  }
+}
+
+.home-card-title {
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  font-weight: 800;
+  color: $text;
+  line-height: 1.1;
+}
+
+.home-card-desc {
+  font-size: clamp(1rem, 1.8vw, 1.2rem);
+  color: $text-secondary;
+  line-height: 1.35;
+}
+
+.home-card--cargando {
+  opacity: 0.85;
+}
+
+// ─── Turno entregado ──────────────────────────────────────────────────────────
+.turno-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(13, 31, 64, 0.55);
+  backdrop-filter: blur(2px);
+  cursor: pointer;
+  user-select: none;
+}
+
+.turno-modal {
+  width: 100%;
+  max-width: 480px;
+  padding: 2.5rem 2rem 2rem;
+  box-sizing: border-box;
+  border-radius: 1.5rem;
+  border-top: 6px solid $secondary;
+  background: $white;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  text-align: center;
+  animation: turno-entrar 0.18s ease-out;
+}
+
+@keyframes turno-entrar {
+  from { transform: scale(0.92); opacity: 0; }
+  to   { transform: scale(1);    opacity: 1; }
+}
+
+.turno-label {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: $text-secondary;
+}
+
+.turno-codigo {
+  font-size: clamp(5rem, 16vw, 8rem);
+  font-weight: 800;
+  line-height: 1;
+  color: $secondary;
+  margin: 0.5rem 0 1.25rem;
+  letter-spacing: 0.02em;
+}
+
+.turno-msg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: $text;
+  line-height: 1.35;
+}
+
+.turno-msg--aviso {
+  color: #b45309;
+}
+
+.turno-error-icon i {
+  font-size: 4rem;
+  color: #dc2626;
+  margin-bottom: 1rem;
+}
+
+.turno-hint {
+  margin-top: 1.5rem;
+  font-size: 0.9rem;
+  color: #9ca3af;
+}

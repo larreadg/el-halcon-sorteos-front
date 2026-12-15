@@ -3,9 +3,9 @@ import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
-import { Ciudad, Cliente } from '../../services/models';
-import { ClienteStateService } from '../../services/cliente-state.service';
-import { ClienteService } from '../../services/cliente.service';
+import { Ciudad, Cliente } from '../../../services/models';
+import { ClienteStateService } from '../../../services/cliente-state.service';
+import { ClienteService } from '../../../services/cliente.service';
 
 interface CiudadOption {
   label: string;
@@ -85,7 +85,7 @@ export class Step3Component implements OnInit {
 
   ngOnInit(): void {
     const cliente = this.stateService.cliente();
-    if (!cliente) { this.router.navigate(['/step-0']); return; }
+    if (!cliente) { this.router.navigate(['/sorteos/step-0']); return; }
     this.ciudad.set(cliente.ciudad ?? '');
 
     this.loadingCiudades.set(true);
@@ -146,7 +146,7 @@ export class Step3Component implements OnInit {
     if (cliente.ciudad === ciudad) {
       this.loading.set(false);
       this.stateService.cliente.set(nextCliente);
-      this.router.navigate(['/step-4']);
+      this.router.navigate(['/sorteos/step-4']);
       return;
     }
 
@@ -159,7 +159,7 @@ export class Step3Component implements OnInit {
       next: (updated: Cliente) => {
         this.loading.set(false);
         this.stateService.cliente.set(updated);
-        this.router.navigate(['/step-4']);
+        this.router.navigate(['/sorteos/step-4']);
       },
       error: () => {
         this.loading.set(false);
@@ -174,6 +174,6 @@ export class Step3Component implements OnInit {
   }
 
   volver(): void {
-    this.router.navigate(['/step-2']);
+    this.router.navigate(['/sorteos/step-2']);
   }
 }

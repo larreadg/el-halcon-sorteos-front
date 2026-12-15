@@ -1,21 +1,5 @@
 <p-toast position="top-center" />
 
-@if (showLockScreen()) {
-  <div class="lock-screen" (click)="desbloquear()">
-    <div class="lock-screen-content">
-      <img src="eh.png" alt="El Halcon Ferretería" class="lock-logo" />
-      <div class="lock-brand-name">Ferretería El Halcon</div>
-      <div class="lock-brand-sub">SORTEOS</div>
-      <div class="lock-divider"></div>
-      <button class="lock-btn" (click)="$event.stopPropagation(); desbloquear()">
-        <i class="pi pi-ticket"></i>
-        Generar cupones
-      </button>
-      <div class="lock-hint">Tocá en cualquier lugar para comenzar</div>
-    </div>
-  </div>
-}
-
 <!-- Modal confirmación de datos existentes -->
 <p-dialog
   [visible]="showConfirm()"
@@ -111,6 +95,11 @@
         <p-button label="OK" styleClass="keypad-btn keypad-btn--confirm"
           [disabled]="!canConfirm() || loading()" [loading]="loading()" (onClick)="confirmar()" />
       </div>
+    </div>
+
+    <div class="step-actions step0-actions">
+      <p-button label="Volver al inicio" icon="pi pi-home" styleClass="res-btn-volver step-action-btn"
+        (onClick)="volverAlInicio()" />
     </div>
 
   </main>

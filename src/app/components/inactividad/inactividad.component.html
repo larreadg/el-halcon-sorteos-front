@@ -1,0 +1,14 @@
+@if (bloqueada()) {
+  <div class="lock-screen" (click)="desbloquear()">
+    <div class="lock-screen-content">
+      <img src="eh.png" alt="El Halcon Ferretería" class="lock-logo" />
+      <div class="lock-brand-name">Ferretería El Halcon</div>
+      <div class="lock-divider"></div>
+      <button class="lock-btn" (click)="$event.stopPropagation(); desbloquear()">
+        <i class="pi pi-play-circle"></i>
+        Comenzar
+      </button>
+      <div class="lock-hint">Tocá en cualquier lugar para comenzar</div>
+    </div>
+  </div>
+}

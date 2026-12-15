@@ -1,0 +1,199 @@
+$secondary:      #072ac8;
+$text:           #111827;
+$text-secondary: #4b5563;
+$text-muted:     #9ca3af;
+$border:         #e5e7eb;
+$danger:         #dc2626;
+$aviso:          #b45309;
+
+// El body del kiosco no scrollea (overflow: hidden): esta pantalla tiene su propio scroll.
+.at-pagina {
+  height: 100vh;
+  overflow-y: auto;
+  background: linear-gradient(155deg, #f0f6ff 0%, #fffdf5 55%, #fff8e1 100%);
+  padding: clamp(1rem, 4vh, 2.5rem) 1rem;
+  box-sizing: border-box;
+}
+
+.at-contenedor {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.at-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.at-titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+
+  h1 { margin: 0; font-size: 1.4rem; }
+}
+
+.at-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.at-card {
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2rem 1.5rem;
+  border-top-color: $secondary;
+}
+
+.at-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: $text-secondary;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.at-codigo {
+  font-size: clamp(5rem, 16vw, 8rem);
+  font-weight: 800;
+  line-height: 1.05;
+  color: $secondary;
+  margin: 0.4rem 0 0.25rem;
+}
+
+.at-codigo--vacio { color: $border; }
+
+.at-hora {
+  color: $text-muted;
+  font-size: 0.95rem;
+  margin-bottom: 1.75rem;
+}
+
+:host ::ng-deep .at-llamar {
+  min-width: min(100%, 320px);
+  min-height: 64px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  justify-content: center;
+}
+
+.at-pendientes {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 1.25rem;
+  font-size: 1.1rem;
+  color: $text;
+
+  strong { font-size: 1.35rem; color: $secondary; }
+}
+
+.at-pendientes--cero { color: $text-muted; }
+
+.at-aviso {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  color: $aviso;
+  font-weight: 600;
+}
+
+.at-pcs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.at-pc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 72px;
+  padding: 0.75rem;
+  border: 1.5px solid $border;
+  border-radius: 0.9rem;
+  background: #fff;
+  font-family: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: $text;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s, transform 0.06s;
+
+  i { color: $secondary; }
+  &:hover { border-color: $secondary; background: rgba($secondary, 0.04); }
+  &:active { transform: scale(0.97); }
+}
+
+.at-vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.5rem 1rem;
+  color: $text-secondary;
+}
+
+.at-vacio-icono { font-size: 2.25rem; color: $text-muted; }
+.at-vacio-icono--error { color: $danger; }
+
+// ─── Confirmación del llamado ─────────────────────────────────────────────────
+:host ::ng-deep .at-confirmar {
+  width: min(92vw, 420px);
+}
+
+.at-confirmar-cuerpo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+  padding: 0.5rem 0 0.25rem;
+}
+
+.at-confirmar-icono {
+  font-size: 2.25rem;
+  color: $secondary;
+  margin-bottom: 0.25rem;
+}
+
+.at-confirmar-pregunta {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: $text;
+}
+
+.at-confirmar-detalle {
+  font-size: 0.95rem;
+  color: $text-secondary;
+}
+
+.at-confirmar-acciones {
+  display: flex;
+  gap: 0.75rem;
+  width: 100%;
+
+  p-button { flex: 1; }
+}
+
+:host ::ng-deep .at-confirmar-boton {
+  width: 100%;
+  min-height: 52px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  justify-content: center;
+}

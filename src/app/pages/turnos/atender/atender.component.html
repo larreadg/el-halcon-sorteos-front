@@ -1,0 +1,104 @@
+<p-toast position="top-right" />
+
+<div class="at-pagina">
+  <div class="at-contenedor">
+
+    <header class="at-header">
+      <div class="at-titulo">
+        <div class="step-icon"><i class="pi pi-megaphone"></i></div>
+        <div>
+          <h1 class="step-title">Atención de turnos</h1>
+          <div class="step-desc">
+            @if (pc(); as p) { Atendiendo en <strong>{{ p.nombre }}</strong> } @else { Elegí desde qué PC atendés }
+          </div>
+        </div>
+      </div>
+      <div class="at-acciones">
+        @if (pc()) {
+          <p-button label="Cambiar PC" icon="pi pi-desktop" [text]="true" severity="secondary" (onClick)="cambiarPc()" />
+        }
+        <p-button label="Administrar PCs" icon="pi pi-cog" [text]="true" severity="secondary" routerLink="/turnos/pcs" />
+      </div>
+    </header>
+
+    @if (pc()) {
+      <div class="kiosk-card at-card">
+        <div class="at-label">Turno actual</div>
+        <div class="at-codigo" [class.at-codigo--vacio]="!actual()">{{ actual()?.codigo ?? '—' }}</div>
+        <div class="at-hora">
+          @if (actual()?.fecha_atencion; as f) { Llamado a las {{ f.slice(11, 16) }} } @else { Todavía no llamaste ningún turno hoy }
+        </div>
+
+        <p-button styleClass="at-llamar" [icon]="pausa() > 0 ? 'pi pi-hourglass' : 'pi pi-arrow-right'" iconPos="right"
+          [label]="llamando() ? 'Llamando...' : pausa() > 0 ? 'Esperá ' + pausa() + ' s' : 'Llamar siguiente'"
+          [loading]="llamando()" [disabled]="!puedeLlamar()" (onClick)="pedirConfirmacion()" />
+
+        <div class="at-pendientes" [class.at-pendientes--cero]="pendientes() === 0">
+          @if (pendientes() === null) {
+            <i class="pi pi-spin pi-spinner"></i>
+          } @else if (pendientes() === 0) {
+            <i class="pi pi-check-circle"></i> No hay turnos esperando
+          } @else {
+            <i class="pi pi-users"></i>
+            <strong>{{ pendientes() }}</strong> {{ pendientes() === 1 ? 'turno esperando' : 'turnos esperando' }}
+          }
+        </div>
+
+        @if (sinConexion()) {
+          <div class="at-aviso"><i class="pi pi-wifi"></i> Sin conexión con el servidor; reintentando...</div>
+        }
+      </div>
+    } @else {
+      <div class="kiosk-card at-card">
+        @if (cargandoPcs()) {
+          <div class="at-vacio"><i class="pi pi-spin pi-spinner"></i></div>
+        } @else if (errorPcs()) {
+          <div class="at-vacio">
+            <i class="pi pi-exclamation-triangle at-vacio-icono at-vacio-icono--error"></i>
+            <div>No se pudieron cargar las PCs.</div>
+            <p-button label="Reintentar" icon="pi pi-refresh" [outlined]="true" (onClick)="cargarPcs()" />
+          </div>
+        } @else if (pcsActivas().length === 0) {
+          <div class="at-vacio">
+            <i class="pi pi-desktop at-vacio-icono"></i>
+            <div>No hay PCs activas.</div>
+            <p-button label="Administrar PCs" icon="pi pi-cog" [outlined]="true" routerLink="/turnos/pcs" />
+          </div>
+        } @else {
+          <div class="at-label">¿Desde qué PC atendés?</div>
+          <div class="at-pcs">
+            @for (p of pcsActivas(); track p.id) {
+              <button type="button" class="at-pc" (click)="elegir(p)">
+                <i class="pi pi-desktop"></i> {{ p.nombre }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+    }
+
+  </div>
+</div>
+
+<p-dialog [visible]="confirmando()" (visibleChange)="$event || cancelarLlamado()" [modal]="true"
+  [draggable]="false" [resizable]="false" [dismissableMask]="true" [closeOnEscape]="true"
+  styleClass="at-confirmar" header="Llamar al siguiente">
+  <div class="at-confirmar-cuerpo">
+    <i class="pi pi-megaphone at-confirmar-icono"></i>
+    <div class="at-confirmar-pregunta">¿Llamar al siguiente turno?</div>
+    <div class="at-confirmar-detalle">
+      @if (pendientes(); as n) {
+        {{ n === 1 ? 'Hay 1 turno esperando' : 'Hay ' + n + ' turnos esperando' }} ·
+      }
+      {{ pc()?.nombre }}
+    </div>
+  </div>
+  <ng-template #footer>
+    <div class="at-confirmar-acciones">
+      <p-button label="Cancelar" [outlined]="true" severity="secondary" [autofocus]="true"
+        (onClick)="cancelarLlamado()" styleClass="at-confirmar-boton" />
+      <p-button label="Sí, llamar" icon="pi pi-check" [disabled]="!confirmarArmado()"
+        (onClick)="confirmarLlamado()" styleClass="at-confirmar-boton" />
+    </div>
+  </ng-template>
+</p-dialog>

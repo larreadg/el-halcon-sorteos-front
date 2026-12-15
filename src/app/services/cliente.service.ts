@@ -1,9 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
+import { API_URL } from './api';
 import { ApiEnvelope, Ciudad, Cliente, CuponGenerado, ImpresionResultado } from './models';
 
-const BASE = 'http://localhost:8000';
+const BASE = API_URL;
 
 @Injectable({ providedIn: 'root' })
 export class ClienteService {

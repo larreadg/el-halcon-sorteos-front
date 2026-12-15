@@ -1,0 +1,98 @@
+<p-toast position="top-right" />
+<p-confirmdialog />
+
+<div class="pcs-pagina">
+  <div class="pcs-contenedor">
+
+    <header class="pcs-header">
+      <div class="pcs-titulo">
+        <div class="step-icon"><i class="pi pi-desktop"></i></div>
+        <div>
+          <h1 class="step-title">PCs de atención</h1>
+          <div class="step-desc">Los puestos que toman los turnos. Solo las PCs activas pueden atender.</div>
+        </div>
+      </div>
+      <div class="pcs-acciones">
+        <p-button label="Atender turnos" icon="pi pi-megaphone" [text]="true" severity="secondary" routerLink="/turnos/atender" />
+        <p-button label="Nueva PC" icon="pi pi-plus" (onClick)="nueva()" />
+      </div>
+    </header>
+
+    <div class="kiosk-card pcs-card">
+      @if (errorCarga()) {
+        <div class="pcs-vacio">
+          <i class="pi pi-exclamation-triangle pcs-vacio-icono pcs-vacio-icono--error"></i>
+          <div>No se pudieron cargar las PCs.</div>
+          <p-button label="Reintentar" icon="pi pi-refresh" [outlined]="true" (onClick)="cargar()" />
+        </div>
+      } @else {
+        <p-table [value]="pcs()" [loading]="cargando()" dataKey="id" styleClass="pcs-tabla">
+          <ng-template #header>
+            <tr>
+              <th>Nombre</th>
+              <th class="pcs-col-estado">Estado</th>
+              <th class="pcs-col-fecha">Alta</th>
+              <th class="pcs-col-acciones"></th>
+            </tr>
+          </ng-template>
+          <ng-template #body let-pc>
+            <tr>
+              <td class="pcs-nombre">{{ pc.nombre }}</td>
+              <td class="pcs-col-estado">
+                <p-tag [value]="pc.activa ? 'Activa' : 'Inactiva'" [severity]="pc.activa ? 'success' : 'secondary'" />
+              </td>
+              <td class="pcs-col-fecha">{{ pc.fecha_creacion }}</td>
+              <td class="pcs-col-acciones">
+                <p-button [icon]="pc.activa ? 'pi pi-ban' : 'pi pi-check-circle'" [rounded]="true" [text]="true"
+                  severity="secondary" [disabled]="estaOcupada(pc.id)" (onClick)="cambiarEstado(pc)"
+                  [ariaLabel]="pc.activa ? 'Desactivar' : 'Activar'" />
+                <p-button icon="pi pi-pencil" [rounded]="true" [text]="true" [disabled]="estaOcupada(pc.id)"
+                  (onClick)="editar(pc)" ariaLabel="Editar" />
+                <p-button icon="pi pi-trash" [rounded]="true" [text]="true" severity="danger"
+                  [disabled]="estaOcupada(pc.id)" (onClick)="confirmarEliminar(pc)" ariaLabel="Eliminar" />
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template #emptymessage>
+            <tr>
+              <td colspan="4">
+                <div class="pcs-vacio">
+                  <i class="pi pi-desktop pcs-vacio-icono"></i>
+                  <div>Todavía no hay PCs cargadas.</div>
+                  <p-button label="Agregar la primera" icon="pi pi-plus" [outlined]="true" (onClick)="nueva()" />
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      }
+    </div>
+
+  </div>
+</div>
+
+<p-dialog [visible]="dialogoVisible()" (visibleChange)="dialogoVisible.set($event)" [modal]="true"
+  [draggable]="false" [resizable]="false" [closable]="!guardando()" styleClass="pcs-dialogo"
+  [header]="editando() ? 'Editar PC' : 'Nueva PC'">
+  <form class="pcs-form" (ngSubmit)="guardar()">
+    <label class="pcs-label" for="pc-nombre">Nombre</label>
+    <input pInputText id="pc-nombre" name="nombre" [(ngModel)]="nombre" maxlength="50" autocomplete="off"
+      placeholder="Ej.: CAJA 1" [disabled]="guardando()" class="pcs-input" [class.ng-invalid]="!!errorForm()"
+      [class.ng-dirty]="!!errorForm()" />
+
+    <div class="pcs-switch">
+      <p-toggleswitch inputId="pc-activa" name="activa" [(ngModel)]="activa" [disabled]="guardando()" />
+      <label for="pc-activa">{{ activa ? 'Activa: puede tomar turnos' : 'Inactiva: no toma turnos' }}</label>
+    </div>
+
+    @if (errorForm(); as mensaje) {
+      <div class="pcs-error"><i class="pi pi-exclamation-circle"></i> {{ mensaje }}</div>
+    }
+
+    <div class="pcs-form-acciones">
+      <p-button label="Cancelar" [text]="true" severity="secondary" [disabled]="guardando()"
+        (onClick)="dialogoVisible.set(false)" />
+      <p-button type="submit" label="Guardar" icon="pi pi-check" [loading]="guardando()" />
+    </div>
+  </form>
+</p-dialog>

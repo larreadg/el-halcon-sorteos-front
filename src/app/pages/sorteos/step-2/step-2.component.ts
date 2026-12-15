@@ -3,9 +3,9 @@ import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
-import { ClienteStateService } from '../../services/cliente-state.service';
-import { ClienteService } from '../../services/cliente.service';
-import { Cliente } from '../../services/models';
+import { ClienteStateService } from '../../../services/cliente-state.service';
+import { ClienteService } from '../../../services/cliente.service';
+import { Cliente } from '../../../services/models';
 
 @Component({
   selector: 'app-step2',
@@ -31,7 +31,7 @@ export class Step2Component implements OnInit {
 
   ngOnInit(): void {
     const cliente = this.stateService.cliente();
-    if (!cliente) { this.router.navigate(['/step-0']); return; }
+    if (!cliente) { this.router.navigate(['/sorteos/step-0']); return; }
     this.telefono.set(cliente.telefono ?? '09');
     if (!this.telefono()) this.telefono.set('09');
   }
@@ -62,7 +62,7 @@ export class Step2Component implements OnInit {
 
     if (current.telefono === nextCliente.telefono) {
       this.stateService.cliente.set(nextCliente);
-      this.router.navigate(['/step-3']);
+      this.router.navigate(['/sorteos/step-3']);
       return;
     }
 
@@ -76,7 +76,7 @@ export class Step2Component implements OnInit {
       next: (updated) => {
         this.loading.set(false);
         this.stateService.cliente.set(updated);
-        this.router.navigate(['/step-3']);
+        this.router.navigate(['/sorteos/step-3']);
       },
       error: () => {
         this.loading.set(false);
@@ -91,6 +91,6 @@ export class Step2Component implements OnInit {
   }
 
   volver(): void {
-    this.router.navigate(['/step-1']);
+    this.router.navigate(['/sorteos/step-1']);
   }
 }

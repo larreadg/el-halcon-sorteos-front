@@ -3,9 +3,9 @@ import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
-import { ClienteStateService } from '../../services/cliente-state.service';
-import { ClienteService } from '../../services/cliente.service';
-import { Cliente } from '../../services/models';
+import { ClienteStateService } from '../../../services/cliente-state.service';
+import { ClienteService } from '../../../services/cliente.service';
+import { Cliente } from '../../../services/models';
 
 type EditableField = 'nombres' | 'apellidos';
 
@@ -42,7 +42,7 @@ export class Step1Component implements OnInit {
 
   ngOnInit(): void {
     const cliente = this.stateService.cliente();
-    if (!cliente) { this.router.navigate(['/step-0']); return; }
+    if (!cliente) { this.router.navigate(['/sorteos/step-0']); return; }
     this.nombres.set(cliente.nombres ?? '');
     this.apellidos.set(cliente.apellidos ?? '');
   }
@@ -88,7 +88,7 @@ export class Step1Component implements OnInit {
       current.apellidos === nextCliente.apellidos
     ) {
       this.stateService.cliente.set(nextCliente);
-      this.router.navigate(['/step-2']);
+      this.router.navigate(['/sorteos/step-2']);
       return;
     }
 
@@ -102,7 +102,7 @@ export class Step1Component implements OnInit {
       next: (updated) => {
         this.loading.set(false);
         this.stateService.cliente.set(updated);
-        this.router.navigate(['/step-2']);
+        this.router.navigate(['/sorteos/step-2']);
       },
       error: () => {
         this.loading.set(false);
@@ -117,6 +117,6 @@ export class Step1Component implements OnInit {
   }
 
   volver(): void {
-    this.router.navigate(['/step-0']);
+    this.router.navigate(['/sorteos/step-0']);
   }
 }

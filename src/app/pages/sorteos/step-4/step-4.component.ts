@@ -6,8 +6,8 @@ import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
-import { ClienteStateService } from '../../services/cliente-state.service';
-import { ClienteService } from '../../services/cliente.service';
+import { ClienteStateService } from '../../../services/cliente-state.service';
+import { ClienteService } from '../../../services/cliente.service';
 
 @Component({
   selector: 'app-step4',
@@ -45,7 +45,7 @@ export class Step4Component implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     if (!this.stateService.cliente()) {
-      this.router.navigate(['/step-0']);
+      this.router.navigate(['/sorteos/step-0']);
     }
   }
 
@@ -81,7 +81,7 @@ export class Step4Component implements OnInit, OnDestroy {
 
     const cliente = this.stateService.cliente();
     if (!cliente) {
-      this.router.navigate(['/step-0']);
+      this.router.navigate(['/sorteos/step-0']);
       return;
     }
 
@@ -96,7 +96,7 @@ export class Step4Component implements OnInit, OnDestroy {
     const cliente = this.stateService.cliente();
     if (!cliente || this.loading()) {
       this.showConfirmModal.set(false);
-      this.router.navigate(['/step-0']);
+      this.router.navigate(['/sorteos/step-0']);
       return;
     }
 
@@ -143,11 +143,11 @@ export class Step4Component implements OnInit, OnDestroy {
   cerrarMontoMinModal(): void {
     this.showMontoMinModal.set(false);
     this.stateService.cliente.set(null);
-    this.router.navigate(['/step-0']);
+    this.router.navigate(['/sorteos/step-0']);
   }
 
   volver(): void {
-    this.router.navigate(['/step-3']);
+    this.router.navigate(['/sorteos/step-3']);
   }
 
   cerrarModalResultado(): void {
@@ -156,7 +156,7 @@ export class Step4Component implements OnInit, OnDestroy {
     this.cantidadCuponesGenerados.set(0);
     this.monto.set('');
     this.stateService.cliente.set(null);
-    this.router.navigate(['/step-0']);
+    this.router.navigate(['/sorteos/step-0']);
   }
 
   ngOnDestroy(): void {
