@@ -156,7 +156,8 @@ export class Step4Component implements OnInit, OnDestroy {
     this.cantidadCuponesGenerados.set(0);
     this.monto.set('');
     this.stateService.cliente.set(null);
-    this.router.navigate(['/sorteos/step-0']);
+    // Terminado el sorteo, el kiosco vuelve al inicio (Sacar turno / Sorteo).
+    this.router.navigate(['/']);
   }
 
   ngOnDestroy(): void {
