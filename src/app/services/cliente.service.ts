@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { ApiEnvelope, Ciudad, Cliente, CuponGenerado, ImpresionResultado } from './models';
 
-const BASE = 'http://localhost';
+const BASE = 'http://localhost:8000';
 
 @Injectable({ providedIn: 'root' })
 export class ClienteService {
