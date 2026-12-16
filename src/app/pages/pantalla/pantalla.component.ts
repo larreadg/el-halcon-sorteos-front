@@ -1,10 +1,18 @@
 import { Component, ElementRef, OnDestroy, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { Subscription, catchError, of, switchMap, timer } from 'rxjs';
-import { Promocion, TurnoPantalla } from '../../services/models';
-import { TurnoService, urlAudioTurno, urlPromocion } from '../../services/turno.service';
+import { PantallaTurnos, Promocion, TurnoPantalla } from '../../services/models';
+import { TurnoService, urlAudioTurno, urlEventosPantalla, urlPromocion } from '../../services/turno.service';
 
-/** Cada cuánto se consultan los turnos: es lo que tarda, como mucho, en aparecer un llamado. */
-const REFRESCO_MS = 2000;
+/**
+ * Sin datos ni latido del canal en vivo por este tiempo (el server manda uno cada 20 s), la conexión
+ * se da por muerta y se abre otra. Cubre los cortes que el navegador no detecta solo.
+ */
+const SIN_LATIDO_MS = 60_000;
+/**
+ * Solo se anuncian los llamados de hace menos de esto (según el reloj del local, `ahora`): al volver
+ * de un corte de internet la pantalla se pone al día, pero no anuncia turnos de hace rato.
+ */
+const VENTANA_ANUNCIO_MS = 60_000;
 /** Cada cuánto se relee la carpeta de promociones (se cambian copiando archivos, sin desplegar). */
 const REFRESCO_PROMOS_MS = 5 * 60 * 1000;
 /** Cuánto queda cada foto del carrusel; los videos duran lo que duran. */
@@ -15,7 +23,8 @@ const PAUSA_ENTRE_ANUNCIOS_MS = 1200;
 const RESALTADO_MS = 6000;
 
 /**
- * Pantalla de turnos (TV del local): el turno que se está llamando, los anteriores y un carrusel de
+ * Pantalla de turnos (TV del local, o la pública del relay): el turno que se está llamando, los
+ * anteriores (en vivo, ver conectar) y un carrusel de
  * promociones. Anuncia cada turno nuevo, o llamado nuevamente, con su audio grabado (t_<n>.mp3); si
  * falta el audio, con la voz del navegador.
  */
@@ -55,7 +64,9 @@ export class PantallaComponent implements OnInit, OnDestroy {
   private anunciando = false;
   private audio?: HTMLAudioElement;
 
-  private refresco?: Subscription;
+  private fuente?: EventSource;
+  private ultimoMensaje = 0;
+  private vigia?: ReturnType<typeof setInterval>;
   private refrescoPromos?: Subscription;
   private timerFoto?: ReturnType<typeof setTimeout>;
   private timerResaltado?: ReturnType<typeof setTimeout>;
@@ -72,23 +83,13 @@ export class PantallaComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.refresco = timer(0, REFRESCO_MS)
-      .pipe(
-        switchMap(() =>
-          this.turnoService.pantalla().pipe(
-            catchError(() => {
-              this.sinConexion.set(true);
-              return of(null);
-            }),
-          ),
-        ),
-      )
-      .subscribe((r) => {
-        if (!r) return;
-        this.sinConexion.set(false);
-        this.turnos.set(r.turnos);
-        this.encolarNuevos(r.turnos);
-      });
+    this.conectar();
+    this.vigia = setInterval(() => {
+      if (Date.now() - this.ultimoMensaje > SIN_LATIDO_MS) {
+        this.sinConexion.set(true);
+        this.conectar();
+      }
+    }, 10_000);
 
     this.refrescoPromos = timer(0, REFRESCO_PROMOS_MS)
       .pipe(switchMap(() => this.turnoService.promociones().pipe(catchError(() => of(null)))))
@@ -103,7 +104,8 @@ export class PantallaComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.refresco?.unsubscribe();
+    this.fuente?.close();
+    clearInterval(this.vigia);
     this.refrescoPromos?.unsubscribe();
     clearTimeout(this.timerFoto);
     clearTimeout(this.timerResaltado);
@@ -137,8 +139,31 @@ export class PantallaComponent implements OnInit, OnDestroy {
     void this.anunciarSiguiente();
   }
 
+  /**
+   * Canal en vivo: el estado llega al conectarse y en cada llamado, sin consultar. Si se corta, el
+   * navegador reintenta solo; si queda colgado, lo reabre la vigía (SIN_LATIDO_MS).
+   */
+  private conectar(): void {
+    this.fuente?.close();
+    this.ultimoMensaje = Date.now();
+    const fuente = new EventSource(urlEventosPantalla());
+    const vivo = () => {
+      this.ultimoMensaje = Date.now();
+      this.sinConexion.set(false);
+    };
+    fuente.onmessage = (e: MessageEvent<string>) => {
+      vivo();
+      const estado = JSON.parse(e.data) as PantallaTurnos;
+      this.turnos.set(estado.turnos);
+      this.encolarNuevos(estado);
+    };
+    fuente.addEventListener('latido', vivo);
+    fuente.onerror = () => this.sinConexion.set(true);
+    this.fuente = fuente;
+  }
+
   /** Encola los turnos con un anuncio posterior al último hecho, del más viejo al más nuevo. */
-  private encolarNuevos(turnos: TurnoPantalla[]): void {
+  private encolarNuevos({ turnos, ahora }: PantallaTurnos): void {
     const maximo = Math.max(0, ...turnos.map((t) => t.anuncio));
     if (this.ultimoAnuncio === null) {
       // Primera consulta (pantalla recién abierta): lo ya llamado no se vuelve a anunciar.
@@ -146,9 +171,11 @@ export class PantallaComponent implements OnInit, OnDestroy {
       return;
     }
     const desde = this.ultimoAnuncio;
-    const nuevos = turnos.filter((t) => t.anuncio > desde).sort((a, b) => a.anuncio - b.anuncio);
+    this.ultimoAnuncio = Math.max(desde, maximo);
+    const nuevos = turnos
+      .filter((t) => t.anuncio > desde && ahora - t.anuncio <= VENTANA_ANUNCIO_MS)
+      .sort((a, b) => a.anuncio - b.anuncio);
     if (!nuevos.length) return;
-    this.ultimoAnuncio = maximo;
     this.cola.push(...nuevos);
     this.resaltar();
     void this.anunciarSiguiente();

@@ -94,6 +94,8 @@ export interface TurnoPantalla {
 /** Últimos turnos anunciados hoy; el primero es el que se está llamando. */
 export interface PantallaTurnos {
   turnos: TurnoPantalla[];
+  /** Cuándo armó el estado el back del local (ms). */
+  ahora: number;
 }
 
 /** Foto o video del carrusel de la pantalla de turnos. */

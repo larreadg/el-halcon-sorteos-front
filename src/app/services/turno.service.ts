@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { API_URL } from './api';
-import { ApiEnvelope, PantallaTurnos, Promocion, TurnoAtencion, TurnoGenerado, TurnoLlamado } from './models';
+import { ApiEnvelope, Promocion, TurnoAtencion, TurnoGenerado, TurnoLlamado } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class TurnoService {
@@ -36,19 +36,21 @@ export class TurnoService {
       .pipe(map(r => r.data));
   }
 
-  /** Los últimos turnos anunciados hoy, para la pantalla. */
-  pantalla(): Observable<PantallaTurnos> {
-    return this.http
-      .get<ApiEnvelope<PantallaTurnos>>(`${API_URL}/turnos/pantalla`)
-      .pipe(map(r => r.data));
-  }
-
   /** Fotos y videos del carrusel de la pantalla. */
   promociones(): Observable<Promocion[]> {
     return this.http
       .get<ApiEnvelope<Promocion[]>>(`${API_URL}/medios/promociones`)
       .pipe(map(r => r.data));
   }
+}
+
+/**
+ * Canal en vivo de la pantalla (Server-Sent Events): manda los últimos turnos anunciados hoy
+ * (`PantallaTurnos`) al conectarse y en cada llamado, y un evento `latido` cada 20 s. Lo atienden el
+ * back del local y el relay público (turnos.el-halcon.com.py) con la misma ruta.
+ */
+export function urlEventosPantalla(): string {
+  return `${API_URL}/turnos/pantalla/eventos`;
 }
 
 /** URL de una foto o video del carrusel. */
