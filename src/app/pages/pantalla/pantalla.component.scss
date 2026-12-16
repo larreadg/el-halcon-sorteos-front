@@ -1,0 +1,468 @@
+// Estilos de la pantalla de turnos del sistema anterior (el-halcon-turnos-front, pantalla-turnos).
+
+$primario: #06b6d4; // cyan.500: el primario del sistema anterior
+$transicion: 1.5s;
+$badge-margen: 1.25rem;
+$badge-cambio-posicion: 20s;
+
+:host {
+  display: block;
+  color-scheme: light;
+}
+
+.pt {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background-color: #f9fafb;
+  background-image: url('/w.png');
+  background-size: cover;
+}
+
+.pt--con-promos {
+  display: flex;
+}
+
+/* --- Panel de turnos (con promociones) -------------------------------------------------------- */
+
+.panel {
+  flex: 0 0 37.5%; // Con 1920px de ancho, el carrusel queda en 1200 × 1080 px
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  background: #ffffff;
+  color: #111111;
+  border-right: 1px solid #e5e7eb;
+  overflow: hidden;
+}
+
+.panel__encabezado {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-shrink: 0;
+}
+
+.panel__logo {
+  height: 4.5rem;
+}
+
+.panel__titulo {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.panel__actuales {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.panel__vacio {
+  font-size: 1.75rem;
+  text-align: center;
+  opacity: 0.8;
+}
+
+.turno-actual {
+  width: 75%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-radius: 1.25rem;
+  background: $primario;
+  animation: turno-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.turno-actual__numero {
+  color: #ffffff;
+  font-size: 3.5rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.turno-actual__box {
+  max-width: 100%;
+  padding: 0.35rem 1.25rem;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: $primario;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.panel__llamados {
+  flex-shrink: 0;
+  padding-top: 1.25rem;
+  border-top: 2px solid #e5e7eb;
+}
+
+.panel__subtitulo {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.panel__sin-llamados {
+  opacity: 0.7;
+}
+
+.llamados {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); // Tres por fila
+  gap: 0.6rem;
+}
+
+.llamados--fila {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.turno-llamado {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 0.5rem;
+  border-radius: 0.75rem;
+  background: $primario;
+  text-align: center;
+}
+
+.turno-llamado__numero {
+  color: #ffffff;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.turno-llamado__box {
+  max-width: 100%;
+  color: #ffffff;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* --- Sin promociones -------------------------------------------------------------------------- */
+
+.pt--sin-promos {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+
+.pt-logo-fijo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  margin: 1rem;
+  height: 5rem;
+  z-index: 5;
+}
+
+.pt-encabezado {
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.pt-titulo {
+  margin: 0;
+  font-size: 2.25rem;
+  font-weight: 700;
+  color: $primario;
+}
+
+.pt-centro {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pt-esperando {
+  font-size: 1.875rem;
+  color: #64748b;
+  text-align: center;
+}
+
+.tarjeta {
+  width: min(50%, 900px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2.5rem;
+  border-radius: 1.5rem;
+  background: #ffffff;
+  box-shadow:
+    0 12px 24px -4px rgba(0, 0, 0, 0.12),
+    0 4px 10px -2px rgba(0, 0, 0, 0.08);
+  animation: turno-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.tarjeta__label {
+  font-size: 1.25rem;
+  color: #64748b;
+}
+
+.tarjeta__numero {
+  font-size: 6rem;
+  font-weight: 700;
+  line-height: 1;
+  color: $primario;
+}
+
+.tarjeta__box {
+  padding: 0.5rem 2.5rem;
+  border-radius: 1.5rem;
+  background: $primario;
+  color: #ffffff;
+  font-size: 1.875rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.pt-pie {
+  flex-shrink: 0;
+}
+
+/* --- Turno recién llamado --------------------------------------------------------------------- */
+
+.turno-actual--resaltado,
+.tarjeta--resaltada {
+  animation:
+    turno-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    latido 1s ease-in-out 0.5s 5;
+}
+
+/* --- Carrusel de promociones ------------------------------------------------------------------ */
+
+.carrusel {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  background: #111827;
+}
+
+.diapositiva {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #111827;
+  animation: fundido-entrada $transicion ease-in-out both;
+}
+
+// Relleno desenfocado para imágenes que no tienen la proporción de la pantalla
+.diapositiva__fondo {
+  position: absolute;
+  inset: -5%;
+  width: 110%;
+  height: 110%;
+  object-fit: cover;
+  filter: blur(40px) brightness(0.6);
+}
+
+.diapositiva__media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.badge-ofertas {
+  position: absolute;
+  top: $badge-margen;
+  right: $badge-margen;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1.25rem 0.5rem 0.5rem;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #f97316, #facc15);
+  color: #1f2937;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+  animation:
+    badge-wiggle 4s ease-in-out infinite,
+    badge-posicion ($badge-cambio-posicion * 2) ease-in-out infinite;
+}
+
+.badge-ofertas__logo {
+  height: 3.25rem;
+  padding: 0.25rem;
+  border-radius: 9999px;
+  background: #ffffff;
+}
+
+.badge-ofertas__texto {
+  display: flex;
+  flex-direction: column;
+  font-size: 1rem;
+  font-weight: 900;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.indicadores {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.35);
+  transform: translateX(-50%);
+}
+
+.indicador {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.5);
+  transition:
+    width 0.4s ease,
+    background-color 0.4s ease;
+}
+
+.indicador--activo {
+  width: 2rem;
+  background: #ffffff;
+}
+
+/* --- Avisos ----------------------------------------------------------------------------------- */
+
+.pt-aviso {
+  flex-shrink: 0;
+  color: #b91c1c;
+  font-size: 0.9rem;
+}
+
+.pt-aviso--centrado {
+  text-align: center;
+}
+
+.pt-sonido {
+  position: fixed;
+  left: 50%;
+  bottom: 2rem;
+  z-index: 10;
+  transform: translateX(-50%);
+  padding: 0.85rem 1.75rem;
+  border: none;
+  border-radius: 9999px;
+  background: $primario;
+  color: #ffffff;
+  font-size: 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+
+/* --- Animaciones ------------------------------------------------------------------------------ */
+
+@keyframes turno-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes latido {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes fundido-entrada {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes badge-wiggle {
+  0%,
+  70%,
+  100% {
+    transform: scale(1) rotate(0);
+  }
+  75% {
+    transform: scale(1.12) rotate(-6deg);
+  }
+  80% {
+    transform: scale(1.12) rotate(6deg);
+  }
+  85% {
+    transform: scale(1.12) rotate(-4deg);
+  }
+  90% {
+    transform: scale(1.05) rotate(2deg);
+  }
+}
+
+// Ciclo de 40 s: arriba 20 s, abajo 20 s
+@keyframes badge-posicion {
+  0%,
+  48.5% {
+    top: $badge-margen;
+    translate: 0 0;
+  }
+  50%,
+  98.5% {
+    top: calc(100% - #{$badge-margen});
+    translate: 0 -100%;
+  }
+  100% {
+    top: $badge-margen;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turno-actual,
+  .tarjeta,
+  .turno-actual--resaltado,
+  .tarjeta--resaltada,
+  .diapositiva {
+    animation: none;
+  }
+
+  .badge-ofertas {
+    animation: badge-posicion ($badge-cambio-posicion * 2) step-end infinite;
+  }
+}

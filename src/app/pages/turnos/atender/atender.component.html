@@ -33,6 +33,12 @@
           [label]="llamando() ? 'Llamando...' : pausa() > 0 ? 'Esperá ' + pausa() + ' s' : 'Llamar siguiente'"
           [loading]="llamando()" [disabled]="!puedeLlamar()" (onClick)="pedirConfirmacion()" />
 
+        @if (actual()) {
+          <p-button styleClass="at-nuevamente" icon="pi pi-replay" [outlined]="true" severity="secondary"
+            [label]="'Llamar nuevamente ' + actual()!.codigo" [loading]="rellamando()"
+            [disabled]="!puedeLlamarNuevamente()" (onClick)="llamarNuevamente()" />
+        }
+
         <div class="at-pendientes" [class.at-pendientes--cero]="pendientes() === 0">
           @if (pendientes() === null) {
             <i class="pi pi-spin pi-spinner"></i>

@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { API_URL } from './api';
-import { ApiEnvelope, TurnoAtencion, TurnoGenerado, TurnoLlamado } from './models';
+import { ApiEnvelope, PantallaTurnos, Promocion, TurnoAtencion, TurnoGenerado, TurnoLlamado } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class TurnoService {
@@ -28,4 +28,35 @@ export class TurnoService {
       .get<ApiEnvelope<TurnoAtencion>>(`${API_URL}/turnos/atencion`, { params: { pc_id: pcId } })
       .pipe(map(r => r.data));
   }
+
+  /** La PC vuelve a anunciar en la pantalla su último turno (no toma uno nuevo). */
+  llamarNuevamente(pcId: number): Observable<Pick<TurnoLlamado, 'turno'>> {
+    return this.http
+      .post<ApiEnvelope<Pick<TurnoLlamado, 'turno'>>>(`${API_URL}/turnos/nuevamente`, { pc_id: pcId })
+      .pipe(map(r => r.data));
+  }
+
+  /** Los últimos turnos anunciados hoy, para la pantalla. */
+  pantalla(): Observable<PantallaTurnos> {
+    return this.http
+      .get<ApiEnvelope<PantallaTurnos>>(`${API_URL}/turnos/pantalla`)
+      .pipe(map(r => r.data));
+  }
+
+  /** Fotos y videos del carrusel de la pantalla. */
+  promociones(): Observable<Promocion[]> {
+    return this.http
+      .get<ApiEnvelope<Promocion[]>>(`${API_URL}/medios/promociones`)
+      .pipe(map(r => r.data));
+  }
+}
+
+/** URL de una foto o video del carrusel. */
+export function urlPromocion(archivo: string): string {
+  return `${API_URL}/medios/promociones/${encodeURIComponent(archivo)}`;
+}
+
+/** URL del audio grabado del turno A<numero>. */
+export function urlAudioTurno(numero: number): string {
+  return `${API_URL}/medios/audios/tickets/t_${numero}.mp3`;
 }

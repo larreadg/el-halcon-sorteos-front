@@ -80,3 +80,24 @@ export interface TurnoAtencion {
   actual: TurnoAtendido | null;
   pendientes: number;
 }
+
+/** Turno en la pantalla de turnos. */
+export interface TurnoPantalla {
+  id: number;
+  codigo: string;
+  numero: number;
+  pc_nombre: string | null;
+  /** Marca (ms) del último anuncio: sube al llamarlo y cada vez que la PC lo llama nuevamente. */
+  anuncio: number;
+}
+
+/** Últimos turnos anunciados hoy; el primero es el que se está llamando. */
+export interface PantallaTurnos {
+  turnos: TurnoPantalla[];
+}
+
+/** Foto o video del carrusel de la pantalla de turnos. */
+export interface Promocion {
+  archivo: string;
+  tipo: 'imagen' | 'video';
+}

@@ -3,8 +3,11 @@ import { Router } from '@angular/router';
 import { Subscription, fromEvent, merge } from 'rxjs';
 import { ClienteStateService } from '../../services/cliente-state.service';
 
-/** Prefijos de ruta que no se bloquean por inactividad: no son del cliente, son del personal. */
-const RUTAS_SIN_BLOQUEO = ['/turnos/'];
+/**
+ * Prefijos de ruta que no se bloquean por inactividad: no son del cliente (personal y pantalla de
+ * turnos, que nadie toca).
+ */
+const RUTAS_SIN_BLOQUEO = ['/turnos/', '/pantalla'];
 
 /**
  * Pantalla de bloqueo del kiosco. Tras INACTIVIDAD_MS sin toques, en cualquier pantalla, tapa todo;

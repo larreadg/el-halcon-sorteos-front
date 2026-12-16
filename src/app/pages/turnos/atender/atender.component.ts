@@ -10,12 +10,32 @@ import { Pc, TurnoAtendido } from '../../../services/models';
 import { PcService } from '../../../services/pc.service';
 import { TurnoService } from '../../../services/turno.service';
 
-/** Cada PC recuerda cuál es en este navegador. */
+/**
+ * PC elegida. Cada pestaña recuerda la suya (sessionStorage: sobrevive a recargar la página); la
+ * última elegida en el navegador (localStorage) es solo el valor inicial de una pestaña nueva. Así
+ * dos pestañas del mismo navegador pueden atender como PCs distintas.
+ */
 const CLAVE_PC = 'turnos.pc_id';
+
+function pcRecordada(): number {
+  return Number(sessionStorage.getItem(CLAVE_PC) ?? localStorage.getItem(CLAVE_PC));
+}
+
+function recordarPc(id: number): void {
+  sessionStorage.setItem(CLAVE_PC, String(id));
+  localStorage.setItem(CLAVE_PC, String(id));
+}
+
+function olvidarPc(): void {
+  sessionStorage.removeItem(CLAVE_PC);
+  localStorage.removeItem(CLAVE_PC);
+}
 /** Cada cuánto se refresca la cantidad de pendientes. */
 const REFRESCO_MS = 5000;
 /** Después de llamar un turno, el botón queda bloqueado estos segundos: un doble toque no pasa dos turnos. */
 const PAUSA_SEGUNDOS = 3;
+/** Entre dos "Llamar nuevamente": la pantalla termina de anunciar antes de repetirlo. */
+const PAUSA_NUEVAMENTE_MS = 4000;
 /**
  * El botón de confirmar no responde hasta pasado este tiempo desde que se abre el diálogo: el segundo
  * clic de un doble clic sobre "Llamar siguiente" no lo confirma aunque caiga encima.
@@ -57,6 +77,8 @@ export class AtenderComponent implements OnInit, OnDestroy {
   readonly actual = signal<TurnoAtendido | null>(null);
   readonly pendientes = signal<number | null>(null);
   readonly llamando = signal(false);
+  /** Pedido de "Llamar nuevamente" en curso o en su pausa. */
+  readonly rellamando = signal(false);
   readonly sinConexion = signal(false);
 
   /** Diálogo "¿Llamar al siguiente turno?" abierto. */
@@ -65,12 +87,16 @@ export class AtenderComponent implements OnInit, OnDestroy {
   readonly confirmarArmado = signal(false);
   /** Segundos que faltan para poder volver a llamar; 0 = libre. */
   readonly pausa = signal(0);
+  readonly puedeLlamarNuevamente = computed(
+    () => !!this.pc() && !!this.actual() && !this.llamando() && !this.rellamando(),
+  );
   readonly puedeLlamar = computed(
     () => !!this.pc() && !this.llamando() && this.pausa() === 0 && this.pendientes() !== 0,
   );
 
   private refresco?: Subscription;
   private armado?: ReturnType<typeof setTimeout>;
+  private finRellamado?: ReturnType<typeof setTimeout>;
   private cuentaRegresiva?: ReturnType<typeof setInterval>;
 
   ngOnInit(): void {
@@ -80,6 +106,7 @@ export class AtenderComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.refresco?.unsubscribe();
     clearTimeout(this.armado);
+    clearTimeout(this.finRellamado);
     clearInterval(this.cuentaRegresiva);
   }
 
@@ -91,10 +118,10 @@ export class AtenderComponent implements OnInit, OnDestroy {
         this.pcs.set(pcs);
         this.cargandoPcs.set(false);
         // Retoma la PC elegida antes en este navegador, si sigue activa.
-        const guardada = Number(localStorage.getItem(CLAVE_PC));
+        const guardada = pcRecordada();
         const pc = pcs.find((p) => p.id === guardada && p.activa);
         if (pc) this.elegir(pc);
-        else localStorage.removeItem(CLAVE_PC);
+        else olvidarPc();
       },
       error: () => {
         this.cargandoPcs.set(false);
@@ -104,7 +131,7 @@ export class AtenderComponent implements OnInit, OnDestroy {
   }
 
   elegir(pc: Pc): void {
-    localStorage.setItem(CLAVE_PC, String(pc.id));
+    recordarPc(pc.id);
     this.pc.set(pc);
     this.actual.set(null);
     this.pendientes.set(null);
@@ -114,7 +141,7 @@ export class AtenderComponent implements OnInit, OnDestroy {
   cambiarPc(): void {
     this.refresco?.unsubscribe();
     this.cancelarLlamado();
-    localStorage.removeItem(CLAVE_PC);
+    olvidarPc();
     this.pc.set(null);
     this.cargarPcs();
   }
@@ -139,6 +166,29 @@ export class AtenderComponent implements OnInit, OnDestroy {
     if (!this.confirmando() || !this.confirmarArmado()) return;
     this.cancelarLlamado();
     this.llamarSiguiente();
+  }
+
+  /** Vuelve a anunciar en la pantalla el turno actual (el cliente no se acercó). Sin confirmación: no pasa turnos. */
+  llamarNuevamente(): void {
+    (document.activeElement as HTMLElement | null)?.blur();
+    const pc = this.pc();
+    if (!pc || !this.puedeLlamarNuevamente()) return;
+    this.rellamando.set(true);
+    this.turnoService.llamarNuevamente(pc.id).subscribe({
+      next: ({ turno }) => {
+        if (turno) {
+          this.actual.set(turno);
+          this.avisar('info', 'Llamado nuevamente', `Se volvió a anunciar el turno ${turno.codigo}.`);
+        }
+        clearTimeout(this.finRellamado);
+        this.finRellamado = setTimeout(() => this.rellamando.set(false), PAUSA_NUEVAMENTE_MS);
+      },
+      error: (err) => {
+        this.rellamando.set(false);
+        this.avisar('error', 'No se pudo llamar', mensajeDeError(err, 'Intentá nuevamente.'));
+        if (pcInvalida(err)) this.cambiarPc();
+      },
+    });
   }
 
   private llamarSiguiente(): void {

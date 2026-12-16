@@ -1,0 +1,210 @@
+import { Component, ElementRef, OnDestroy, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { Subscription, catchError, of, switchMap, timer } from 'rxjs';
+import { Promocion, TurnoPantalla } from '../../services/models';
+import { TurnoService, urlAudioTurno, urlPromocion } from '../../services/turno.service';
+
+/** Cada cuánto se consultan los turnos: es lo que tarda, como mucho, en aparecer un llamado. */
+const REFRESCO_MS = 2000;
+/** Cada cuánto se relee la carpeta de promociones (se cambian copiando archivos, sin desplegar). */
+const REFRESCO_PROMOS_MS = 5 * 60 * 1000;
+/** Cuánto queda cada foto del carrusel; los videos duran lo que duran. */
+const DURACION_FOTO_MS = 10_000;
+/** Silencio entre dos anuncios seguidos. */
+const PAUSA_ENTRE_ANUNCIOS_MS = 1200;
+/** Cuánto parpadea el turno recién llamado. */
+const RESALTADO_MS = 6000;
+
+/**
+ * Pantalla de turnos (TV del local): el turno que se está llamando, los anteriores y un carrusel de
+ * promociones. Anuncia cada turno nuevo, o llamado nuevamente, con su audio grabado (t_<n>.mp3); si
+ * falta el audio, con la voz del navegador.
+ */
+@Component({
+  selector: 'app-pantalla',
+  standalone: true,
+  templateUrl: './pantalla.component.html',
+  styleUrl: './pantalla.component.scss',
+})
+export class PantallaComponent implements OnInit, OnDestroy {
+  private turnoService = inject(TurnoService);
+
+  readonly turnos = signal<TurnoPantalla[]>([]);
+  readonly actual = computed(() => this.turnos()[0] ?? null);
+  readonly anteriores = computed(() => this.turnos().slice(1));
+  readonly sinConexion = signal(false);
+  readonly resaltado = signal(false);
+  /** El navegador no deja reproducir sonido hasta que alguien toque la pantalla. */
+  readonly sonidoBloqueado = signal(false);
+
+  readonly promociones = signal<Promocion[]>([]);
+  readonly indicePromo = signal(0);
+  readonly promo = computed(() => {
+    const lista = this.promociones();
+    return lista.length ? lista[this.indicePromo() % lista.length] : null;
+  });
+  readonly urlPromo = computed(() => {
+    const p = this.promo();
+    return p ? urlPromocion(p.archivo) : null;
+  });
+
+  private readonly video = viewChild<ElementRef<HTMLVideoElement>>('video');
+
+  /** Marca del último anuncio ya hecho; `null` hasta la primera consulta (que no anuncia nada). */
+  private ultimoAnuncio: number | null = null;
+  private cola: TurnoPantalla[] = [];
+  private anunciando = false;
+  private audio?: HTMLAudioElement;
+
+  private refresco?: Subscription;
+  private refrescoPromos?: Subscription;
+  private timerFoto?: ReturnType<typeof setTimeout>;
+  private timerResaltado?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    // Fotos: pasan solas a los DURACION_FOTO_MS. Videos: al terminar (ver videoTerminado).
+    effect(() => {
+      const p = this.promo();
+      clearTimeout(this.timerFoto);
+      if (p?.tipo === 'imagen' && this.promociones().length > 1) {
+        this.timerFoto = setTimeout(() => this.siguientePromo(), DURACION_FOTO_MS);
+      }
+    });
+  }
+
+  ngOnInit(): void {
+    this.refresco = timer(0, REFRESCO_MS)
+      .pipe(
+        switchMap(() =>
+          this.turnoService.pantalla().pipe(
+            catchError(() => {
+              this.sinConexion.set(true);
+              return of(null);
+            }),
+          ),
+        ),
+      )
+      .subscribe((r) => {
+        if (!r) return;
+        this.sinConexion.set(false);
+        this.turnos.set(r.turnos);
+        this.encolarNuevos(r.turnos);
+      });
+
+    this.refrescoPromos = timer(0, REFRESCO_PROMOS_MS)
+      .pipe(switchMap(() => this.turnoService.promociones().pipe(catchError(() => of(null)))))
+      .subscribe((lista) => {
+        if (!lista) return;
+        const antes = this.promociones().map((p) => p.archivo).join('|');
+        if (lista.map((p) => p.archivo).join('|') !== antes) {
+          this.promociones.set(lista);
+          this.indicePromo.set(0);
+        }
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.refresco?.unsubscribe();
+    this.refrescoPromos?.unsubscribe();
+    clearTimeout(this.timerFoto);
+    clearTimeout(this.timerResaltado);
+    this.audio?.pause();
+    window.speechSynthesis?.cancel();
+  }
+
+  siguientePromo(): void {
+    const n = this.promociones().length;
+    if (n === 0) return;
+    if (n === 1) {
+      // Un solo video: vuelve a empezar.
+      const v = this.video()?.nativeElement;
+      if (v) {
+        v.currentTime = 0;
+        void v.play().catch(() => undefined);
+      }
+      return;
+    }
+    this.indicePromo.update((i) => (i + 1) % n);
+  }
+
+  videoTerminado(): void {
+    this.siguientePromo();
+  }
+
+  /** Toque en el aviso de sonido: desde ahí el navegador deja reproducir. */
+  activarSonido(): void {
+    this.sonidoBloqueado.set(false);
+    this.anunciando = false;
+    void this.anunciarSiguiente();
+  }
+
+  /** Encola los turnos con un anuncio posterior al último hecho, del más viejo al más nuevo. */
+  private encolarNuevos(turnos: TurnoPantalla[]): void {
+    const maximo = Math.max(0, ...turnos.map((t) => t.anuncio));
+    if (this.ultimoAnuncio === null) {
+      // Primera consulta (pantalla recién abierta): lo ya llamado no se vuelve a anunciar.
+      this.ultimoAnuncio = maximo;
+      return;
+    }
+    const desde = this.ultimoAnuncio;
+    const nuevos = turnos.filter((t) => t.anuncio > desde).sort((a, b) => a.anuncio - b.anuncio);
+    if (!nuevos.length) return;
+    this.ultimoAnuncio = maximo;
+    this.cola.push(...nuevos);
+    this.resaltar();
+    void this.anunciarSiguiente();
+  }
+
+  private resaltar(): void {
+    this.resaltado.set(false);
+    clearTimeout(this.timerResaltado);
+    // Un tick sin la clase para que la animación vuelva a empezar.
+    setTimeout(() => this.resaltado.set(true));
+    this.timerResaltado = setTimeout(() => this.resaltado.set(false), RESALTADO_MS);
+  }
+
+  private async anunciarSiguiente(): Promise<void> {
+    if (this.anunciando || this.sonidoBloqueado()) return;
+    const turno = this.cola[0];
+    if (!turno) return;
+    this.anunciando = true;
+    try {
+      await this.reproducirAudio(turno);
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'NotAllowedError') {
+        // Queda en la cola: se anuncia cuando alguien toque la pantalla.
+        this.sonidoBloqueado.set(true);
+        return;
+      }
+      await this.decirConVoz(turno);
+    }
+    this.cola.shift();
+    await new Promise((r) => setTimeout(r, PAUSA_ENTRE_ANUNCIOS_MS));
+    this.anunciando = false;
+    void this.anunciarSiguiente();
+  }
+
+  /** Reproduce t_<n>.mp3 hasta el final. Rechaza si el navegador lo bloquea o el audio no existe. */
+  private reproducirAudio(turno: TurnoPantalla): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const audio = new Audio(urlAudioTurno(turno.numero));
+      this.audio = audio;
+      audio.addEventListener('ended', () => resolve(), { once: true });
+      audio.addEventListener('error', () => reject(new Error('audio no disponible')), { once: true });
+      audio.play().catch(reject);
+    });
+  }
+
+  /** Sin audio grabado (número fuera de los generados): lo dice la voz del navegador. */
+  private decirConVoz(turno: TurnoPantalla): Promise<void> {
+    const voz = window.speechSynthesis;
+    if (!voz) return Promise.resolve();
+    return new Promise((resolve) => {
+      const frase = new SpeechSynthesisUtterance(`A ${turno.numero}`);
+      frase.lang = 'es-PY';
+      frase.rate = 0.9;
+      frase.onend = () => resolve();
+      frase.onerror = () => resolve();
+      voz.speak(frase);
+    });
+  }
+}

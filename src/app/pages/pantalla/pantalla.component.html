@@ -1,0 +1,125 @@
+@if (promo(); as p) {
+  <!-- Con promociones: panel de turnos a la izquierda y carrusel a la derecha. -->
+  <div class="pt pt--con-promos">
+    <aside class="panel">
+      <header class="panel__encabezado">
+        <img src="logo1.png" alt="El Halcón Ferretería" class="panel__logo" />
+        <h1 class="panel__titulo">Ahora atendiendo</h1>
+      </header>
+
+      <section class="panel__actuales">
+        @if (actual(); as t) {
+          @for (x of [t]; track x.anuncio) {
+            <div class="turno-actual" [class.turno-actual--resaltado]="resaltado()">
+              <span class="turno-actual__numero">{{ x.codigo }}</span>
+              @if (x.pc_nombre) {
+                <span class="turno-actual__box">{{ x.pc_nombre }}</span>
+              }
+            </div>
+          }
+        } @else {
+          <span class="panel__vacio">Esperando próximo turno...</span>
+        }
+      </section>
+
+      <section class="panel__llamados">
+        <h2 class="panel__subtitulo">Turnos llamados</h2>
+        @if (anteriores().length) {
+          <div class="llamados">
+            @for (t of anteriores().slice(0, 6); track t.id) {
+              <div class="turno-llamado">
+                <span class="turno-llamado__numero">{{ t.codigo }}</span>
+                <span class="turno-llamado__box">{{ t.pc_nombre }}</span>
+              </div>
+            }
+          </div>
+        } @else {
+          <span class="panel__sin-llamados">Todavía no hay turnos llamados hoy.</span>
+        }
+      </section>
+
+      @if (sinConexion()) {
+        <div class="pt-aviso"><i class="pi pi-wifi"></i> Sin conexión con el servidor; reintentando...</div>
+      }
+    </aside>
+
+    <main class="carrusel">
+      @for (x of [p]; track indicePromo() + ':' + x.archivo) {
+        <div class="diapositiva">
+          @if (x.tipo === 'imagen') {
+            <img class="diapositiva__fondo" [src]="urlPromo()" alt="" />
+            <img class="diapositiva__media" [src]="urlPromo()" alt="" (error)="siguientePromo()" />
+          } @else {
+            <video #video class="diapositiva__media" [src]="urlPromo()" autoplay muted playsinline
+              (ended)="videoTerminado()" (error)="siguientePromo()"></video>
+          }
+        </div>
+      }
+
+      <div class="badge-ofertas" aria-hidden="true">
+        <img src="logo2.png" alt="" class="badge-ofertas__logo" />
+        <span class="badge-ofertas__texto">
+          <span>Promociones</span>
+          <span>El Halcón</span>
+        </span>
+      </div>
+
+      @if (promociones().length > 1) {
+        <div class="indicadores">
+          @for (x of promociones(); track x.archivo; let i = $index) {
+            <span class="indicador" [class.indicador--activo]="i === indicePromo()"></span>
+          }
+        </div>
+      }
+    </main>
+  </div>
+} @else {
+  <!-- Sin promociones: los turnos a pantalla completa. -->
+  <div class="pt pt--sin-promos">
+    <img src="logo1.png" alt="El Halcón Ferretería" class="pt-logo-fijo" />
+
+    <header class="pt-encabezado">
+      <h1 class="pt-titulo">Ahora atendiendo</h1>
+    </header>
+
+    <main class="pt-centro">
+      @if (actual(); as t) {
+        @for (x of [t]; track x.anuncio) {
+          <div class="tarjeta" [class.tarjeta--resaltada]="resaltado()">
+            <span class="tarjeta__label">Turno</span>
+            <span class="tarjeta__numero">{{ x.codigo }}</span>
+            @if (x.pc_nombre) {
+              <div class="tarjeta__box">{{ x.pc_nombre }}</div>
+            }
+          </div>
+        }
+      } @else {
+        <p class="pt-esperando">Esperando próximo turno...</p>
+      }
+    </main>
+
+    @if (anteriores().length) {
+      <footer class="pt-pie">
+        <h2 class="panel__subtitulo">Turnos llamados</h2>
+        <div class="llamados llamados--fila">
+          @for (t of anteriores().slice(0, 6); track t.id) {
+            <div class="turno-llamado">
+              <span class="turno-llamado__numero">{{ t.codigo }}</span>
+              <span class="turno-llamado__box">{{ t.pc_nombre }}</span>
+            </div>
+          }
+        </div>
+      </footer>
+    }
+
+    @if (sinConexion()) {
+      <div class="pt-aviso pt-aviso--centrado"><i class="pi pi-wifi"></i> Sin conexión con el servidor; reintentando...</div>
+    }
+  </div>
+}
+
+@if (sonidoBloqueado()) {
+  <button type="button" class="pt-sonido" (click)="activarSonido()">
+    <i class="pi pi-volume-up"></i> Tocá para activar el sonido de los turnos
+  </button>
+}

@@ -87,6 +87,13 @@ $aviso:          #b45309;
   justify-content: center;
 }
 
+:host ::ng-deep .at-nuevamente {
+  margin-top: 0.85rem;
+  min-width: min(100%, 320px);
+  justify-content: center;
+  font-weight: 600;
+}
+
 .at-pendientes {
   display: flex;
   align-items: center;

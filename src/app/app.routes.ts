@@ -27,5 +27,7 @@ export const routes: Routes = [
       { path: 'atender', loadComponent: () => import('./pages/turnos/atender/atender.component').then(m => m.AtenderComponent) },
     ],
   },
+  // TV del local: turnos llamados y promociones.
+  { path: 'pantalla', loadComponent: () => import('./pages/pantalla/pantalla.component').then(m => m.PantallaComponent) },
   { path: '**',     redirectTo: '' },
 ];
