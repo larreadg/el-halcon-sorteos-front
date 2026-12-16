@@ -58,6 +58,9 @@ export function urlPromocion(archivo: string): string {
   return `${API_URL}/medios/promociones/${encodeURIComponent(archivo)}`;
 }
 
+/** Timbre que suena antes de cada anuncio (el del sistema anterior). */
+export const URL_TIMBRE = `${API_URL}/medios/audios/efectos/timbre.mp3`;
+
 /** URL del audio grabado del turno A<numero>. */
 export function urlAudioTurno(numero: number): string {
   return `${API_URL}/medios/audios/tickets/t_${numero}.mp3`;

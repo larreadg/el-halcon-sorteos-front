@@ -1,7 +1,7 @@
 import { Component, ElementRef, OnDestroy, OnInit, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { Subscription, catchError, of, switchMap, timer } from 'rxjs';
 import { PantallaTurnos, Promocion, TurnoPantalla } from '../../services/models';
-import { TurnoService, urlAudioTurno, urlEventosPantalla, urlPromocion } from '../../services/turno.service';
+import { TurnoService, URL_TIMBRE, urlAudioTurno, urlEventosPantalla, urlPromocion } from '../../services/turno.service';
 
 /**
  * Sin datos ni latido del canal en vivo por este tiempo (el server manda uno cada 20 s), la conexión
@@ -25,8 +25,8 @@ const RESALTADO_MS = 6000;
 /**
  * Pantalla de turnos (TV del local, o la pública del relay): el turno que se está llamando, los
  * anteriores (en vivo, ver conectar) y un carrusel de
- * promociones. Anuncia cada turno nuevo, o llamado nuevamente, con su audio grabado (t_<n>.mp3); si
- * falta el audio, con la voz del navegador.
+ * promociones. Anuncia cada turno nuevo, o llamado nuevamente, con el timbre y su audio grabado
+ * (t_<n>.mp3); si falta el audio, con la voz del navegador.
  */
 @Component({
   selector: 'app-pantalla',
@@ -195,10 +195,19 @@ export class PantallaComponent implements OnInit, OnDestroy {
     if (!turno) return;
     this.anunciando = true;
     try {
-      await this.reproducirAudio(turno);
+      await this.reproducir(URL_TIMBRE);
     } catch (err) {
-      if (err instanceof DOMException && err.name === 'NotAllowedError') {
-        // Queda en la cola: se anuncia cuando alguien toque la pantalla.
+      if (esBloqueo(err)) {
+        // Queda en la cola: se anuncia (timbre incluido) cuando alguien toque la pantalla.
+        this.sonidoBloqueado.set(true);
+        return;
+      }
+      // Sin timbre (no se pudo cargar): igual se anuncia el turno.
+    }
+    try {
+      await this.reproducir(urlAudioTurno(turno.numero));
+    } catch (err) {
+      if (esBloqueo(err)) {
         this.sonidoBloqueado.set(true);
         return;
       }
@@ -210,10 +219,10 @@ export class PantallaComponent implements OnInit, OnDestroy {
     void this.anunciarSiguiente();
   }
 
-  /** Reproduce t_<n>.mp3 hasta el final. Rechaza si el navegador lo bloquea o el audio no existe. */
-  private reproducirAudio(turno: TurnoPantalla): Promise<void> {
+  /** Reproduce un audio hasta el final. Rechaza si el navegador lo bloquea o el audio no existe. */
+  private reproducir(url: string): Promise<void> {
     return new Promise((resolve, reject) => {
-      const audio = new Audio(urlAudioTurno(turno.numero));
+      const audio = new Audio(url);
       this.audio = audio;
       audio.addEventListener('ended', () => resolve(), { once: true });
       audio.addEventListener('error', () => reject(new Error('audio no disponible')), { once: true });
@@ -234,4 +243,9 @@ export class PantallaComponent implements OnInit, OnDestroy {
       voz.speak(frase);
     });
   }
+}
+
+/** El navegador no deja reproducir sonido hasta que alguien toque la pantalla. */
+function esBloqueo(err: unknown): boolean {
+  return err instanceof DOMException && err.name === 'NotAllowedError';
 }
